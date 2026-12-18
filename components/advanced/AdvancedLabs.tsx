@@ -4,10 +4,12 @@ import { useT, l, type L } from "@/lib/i18n";
 import { PageHeader, Tabs } from "@/components/ui/primitives";
 import { useVisitLab } from "@/components/simulation/hooks";
 import { CaptureViewer } from "./CaptureViewer";
+import { CryptoLab } from "./CryptoLab";
 
-type LabId = "capture";
+type LabId = "capture" | "crypto";
 const LABS: { value: LabId; label: L }[] = [
   { value: "capture", label: l("Packet capture viewer", "抓包查看器") },
+  { value: "crypto", label: l("Cryptography", "密码学") },
 ];
 
 export function AdvancedLabs() {
@@ -29,7 +31,10 @@ export function AdvancedLabs() {
       />
       <div className="mx-auto max-w-[1440px] px-5">
         <Tabs tabs={LABS} value={lab} onChange={(v) => router.replace(`/advanced?lab=${v}`, { scroll: false })} />
-        <div className="py-6">{lab === "capture" && <CaptureViewer />}</div>
+        <div className="py-6">
+          {lab === "capture" && <CaptureViewer />}
+          {lab === "crypto" && <CryptoLab />}
+        </div>
       </div>
     </div>
   );
