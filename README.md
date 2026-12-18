@@ -17,9 +17,10 @@ Everything runs in the browser. There is no backend, no login and no paid API. E
 | `/playground` | **Network Playground.** A React Flow topology editor with 6 node types and editable links (latency, bandwidth, loss, cost, up/down). It has a seeded deterministic simulator with send, continuous flow, pause, step and reset, plus an event log, 6 scenarios and per-node firewall rules. |
 | `/journey` | **Packet Journey.** A step-by-step HTTPS-over-TCP visit to `https://example.test`: DNS, TCP handshake, TLS 1.3, HTTP request and response. It has a timeline, autoplay, speed control and a packet inspector. |
 | `/protocols` | **Protocol Anatomy.** Encapsulate and decapsulate HTTP → TCP → IP → Ethernet, and click any header field. Real checksums (RFC 1071) and CRC-32 FCS are computed. It also shows hop-by-hop vs end-to-end addressing, logical vs physical communication, and five comparisons. |
-| `/math-lab` | **Mathematics of Networks.** A: Dijkstra, editable and steppable. B: queueing and congestion. C: probability of loss vs the geometric model. D: a Selective Repeat reliability model. |
+| `/math-lab` | **Mathematics of Networks.** A: Dijkstra, editable and steppable. B: queueing and congestion. C: probability of loss vs the geometric model. D: a Selective Repeat reliability model. E: TCP congestion control (Tahoe, Reno, CUBIC) with a competing flow and Jain fairness. |
 | `/security-lab` | **Adversarial Systems.** Confidentiality, Authentication & Trust, Firewall (first-match, default deny), Availability & rate limiting, and Anomaly detection. Each runs Normal → Threat model → Failure → Defense → Trade-off. |
 | `/practice` | **Reasoning challenges.** 37 original questions in 7 categories. You predict first and the answer is revealed afterwards. Wrong answers go to a local error log, which also shows your weak concepts. |
+| `/advanced` | **Advanced labs.** A packet capture viewer that parses real `.pcap`/`.pcapng` files in the browser (Ethernet, ARP, IPv4/6, TCP, UDP, ICMP, DNS, HTTP, TLS with SNI). A cryptography lab: SHA-256 avalanche, Diffie–Hellman with a man in the middle, textbook RSA with factoring, keystream reuse. A metadata-leakage lab: website fingerprinting from encrypted sizes against padding. A Raft consensus lab with crashes and partitions. An AI agent security lab: prompt injection, tool allow-lists, confirmation and corroboration. |
 | `/research` | **Research Notebook.** Three tracks (AI for Cybersecurity, Cryptography & Privacy, AI Agent Security), each with editable hypotheses, variables, notebook entries, saved lab results and JSON/CSV export. |
 | `/resources` | Curated links to official external resources. |
 
@@ -61,6 +62,7 @@ components/
   learning/                Roadmap, lessons, Packet Journey, Protocol Anatomy, Practice
   math/                    Dijkstra, congestion, loss and reliability labs
   security/                Five security experiments and the experiment frame
+  advanced/                Capture viewer, crypto, metadata leakage, Raft, agent security
   research/                Research notebook
   visualization/           SVG line chart, node glyphs, canvas helpers
 lib/
@@ -71,7 +73,13 @@ lib/
   engine/queue.ts          Queue model (arrivals, bursts, finite buffer, rate limiting)
   engine/reliability.ts    Reliability model (Selective Repeat ARQ) + loss experiment
   engine/protocols.ts      Header builders, Internet checksum, CRC-32, encapsulation
+  engine/congestionControl.ts  TCP Tahoe / Reno / CUBIC model (one step = one RTT)
   engine/metrics.ts        Metrics collector, rate meter
+  capture/                 pcap / pcapng reader and decoders, fictional sample writer
+  crypto/toy.ts            SHA-256, modular arithmetic, DH, textbook RSA (teaching sizes)
+  privacy/fingerprint.ts   Website-fingerprinting experiment and padding defenses
+  distributed/raft.ts      Raft elections and log replication on the event scheduler
+  agent/sim.ts             Rule-based agent and its policy defenses
   algorithms/dijkstra.ts   Routing engine with step-by-step trace
   security/                Firewall policy engine, confidentiality observer,
                            certificate verification model, anomaly detector
@@ -93,6 +101,12 @@ These are teaching models, and the UI labels them as simplified wherever it matt
 - **Reliability model.** Selective Repeat with a fixed window, per-packet timers, independent loss of data and ACKs, random latency jitter (which causes reordering), duplicate detection and in-order delivery. It is **not** production TCP: there are no cumulative ACKs, SACK, RTT estimation, congestion window or flow control.
 - **Packet Journey.** One cold HTTPS visit over TCP with TLS 1.3. Real browsers may use cached DNS, connection reuse, HTTP/2 or HTTP/3 over QUIC, session resumption, and more.
 - **Protocol Anatomy.** IPv4, TCP and Ethernet II field layouts are real, and the checksums are computed for real. Addresses are fictional (RFC 5737 / RFC 1918), and payload sizes are illustrative.
+- **TCP congestion control.** Rounds of one RTT. The bottleneck has a fixed capacity and buffer, and overflow drops are shared in proportion to load. Reno and CUBIC treat each loss as a triple duplicate ACK. Timeouts, SACK, pacing, HyStart and CUBIC's TCP-friendly region are not modelled.
+- **Capture viewer.** It decodes common headers only. It does no TCP stream reassembly, IP defragmentation or QUIC decryption, and it loads at most 20,000 packets. The built-in sample capture is generated and fictional, and its encrypted bytes are random filler.
+- **Cryptography lab.** Numbers are teaching-sized and nothing there is secure. SHA-256 is a real implementation, checked against Node's crypto in the tests.
+- **Metadata leakage.** Fictional sites with made-up resource sizes, one record per resource, Gaussian noise and no timing. The attacker is a 1-nearest-neighbour classifier, so the numbers illustrate the mechanism and are not measurements.
+- **Raft.** Core rules only (terms, randomized timeouts, up-to-date vote check, log matching, current-term commit). There are no snapshots, membership changes or pre-vote.
+- **Agent security.** A deterministic rule-based agent, not a language model. The simulated user always rejects actions they did not request.
 - **Security experiments.** All traffic, identities, certificates and datasets are synthetic. The "ciphertext" shown is an illustrative scramble and **not** real encryption. The certificate model represents trusted issuer, signature validity, name match and expiry as flags; no real cryptographic signatures are computed.
 - **Randomness.** All randomness is seeded (`mulberry32`), so the same seed and inputs reproduce the same run.
 
@@ -114,11 +128,11 @@ The site distinguishes **verified sources** (official descriptions and standards
 ## Known limitations
 
 - Desktop-first. Layouts are responsive, but the topology and graph editors are most comfortable with a mouse on a wide screen.
-- The packet engine does not model TCP congestion control, ARP, VLANs, NAT or IPv6.
+- The Playground packet engine does not model TCP congestion control (see Math Lab E for that), ARP, VLANs, NAT or IPv6.
 - Visualizations use Canvas and SVG directly; D3 is not used.
 - Progress lives only in this browser's `localStorage`. Clearing site data resets it, and there is no sync between devices.
 - Chinese translations of technical terms keep the English term where that is the common usage.
-- P2 items from the brief (advanced cryptography lab, pcap visualization, distributed systems lab, advanced congestion control, privacy leakage tools, agent security lab) are not built yet.
+- The P2 labs are first versions. The capture viewer has no live capture: browsers cannot capture packets, so you have to record a file with Wireshark or tcpdump first.
 
 ## Deployment
 
