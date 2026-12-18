@@ -7,13 +7,15 @@ import { DijkstraLab } from "./DijkstraLab";
 import { CongestionLab } from "./CongestionLab";
 import { LossLab } from "./LossLab";
 import { ReliabilityLab } from "./ReliabilityLab";
+import { TcpCongestionLab } from "./TcpCongestionLab";
 
-type LabId = "routing" | "congestion" | "loss" | "reliability";
+type LabId = "routing" | "congestion" | "loss" | "reliability" | "tcp-cc";
 const LABS: { value: LabId; label: ReturnType<typeof l> }[] = [
   { value: "routing", label: l("A · Graph routing", "A · 图路由") },
   { value: "congestion", label: l("B · Congestion", "B · 拥塞") },
   { value: "loss", label: l("C · Packet loss", "C · 丢包") },
   { value: "reliability", label: l("D · TCP reliability", "D · TCP 可靠性") },
+  { value: "tcp-cc", label: l("E · TCP congestion control", "E · TCP 拥塞控制") },
 ];
 
 export function MathLab() {
@@ -40,6 +42,7 @@ export function MathLab() {
           {lab === "congestion" && <CongestionLab />}
           {lab === "loss" && <LossLab />}
           {lab === "reliability" && <ReliabilityLab />}
+          {lab === "tcp-cc" && <TcpCongestionLab />}
         </div>
       </div>
     </div>

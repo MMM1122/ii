@@ -19,6 +19,7 @@ const SOURCE_LABEL: Record<string, ReturnType<typeof l>> = {
   "congestion-lab": l("Congestion Lab", "拥塞实验"),
   "loss-lab": l("Packet Loss Lab", "丢包实验"),
   "reliability-lab": l("TCP Reliability Lab", "TCP 可靠性实验"),
+  "tcp-cc-lab": l("TCP Congestion Control Lab", "TCP 拥塞控制实验"),
   "firewall-lab": l("Firewall Lab", "防火墙实验"),
   "availability-lab": l("Availability Lab", "可用性实验"),
   "anomaly-lab": l("Anomaly Detection Lab", "异常检测实验"),
