@@ -7,13 +7,15 @@ import { CaptureViewer } from "./CaptureViewer";
 import { CryptoLab } from "./CryptoLab";
 import { PrivacyLab } from "./PrivacyLab";
 import { DistributedLab } from "./DistributedLab";
+import { AgentLab } from "./AgentLab";
 
-type LabId = "capture" | "crypto" | "privacy" | "distributed";
+type LabId = "capture" | "crypto" | "privacy" | "distributed" | "agent";
 const LABS: { value: LabId; label: L }[] = [
   { value: "capture", label: l("Packet capture viewer", "抓包查看器") },
   { value: "crypto", label: l("Cryptography", "密码学") },
   { value: "privacy", label: l("Metadata leakage", "元数据泄露") },
   { value: "distributed", label: l("Distributed consensus", "分布式共识") },
+  { value: "agent", label: l("AI agent security", "AI 智能体安全") },
 ];
 
 export function AdvancedLabs() {
@@ -40,6 +42,7 @@ export function AdvancedLabs() {
           {lab === "crypto" && <CryptoLab />}
           {lab === "privacy" && <PrivacyLab />}
           {lab === "distributed" && <DistributedLab />}
+          {lab === "agent" && <AgentLab />}
         </div>
       </div>
     </div>

@@ -137,8 +137,9 @@ export const TRACKS: Track[] = [
       },
     ],
     variables: "source trust level\nnumber of independent sources\nfraction of misleading sources\naction allow-list size\nverification budget",
-    sources: ["firewall-lab"],
+    sources: ["agent-lab", "firewall-lab"],
     labs: [
+      { href: "/advanced?lab=agent", label: l("AI Agent Security lab", "AI 智能体安全实验") },
       { href: "/security-lab?exp=firewall", label: l("Firewall Laboratory (policy analogy)", "防火墙实验（策略类比）") },
       { href: "/security-lab?exp=authentication", label: l("Authentication and Trust", "身份验证与信任") },
     ],
