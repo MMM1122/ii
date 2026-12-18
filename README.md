@@ -126,4 +126,6 @@ The app is a standard Next.js project with no environment variables, and every r
 
 **Vercel:** import the repository at [vercel.com/new](https://vercel.com/new) and keep the detected Next.js defaults (build command `next build`). Each push to the production branch deploys automatically.
 
+**Web Analytics:** the root layout includes `<Analytics />` from `@vercel/analytics`. When Web Analytics is enabled for the project in Vercel, it records anonymous page views. Elsewhere, or with analytics disabled, the component does nothing. The simulations and experiments themselves still send no data anywhere.
+
 **Any Node host:** run `npm run build && npm start`.
