@@ -12,6 +12,7 @@ const SECTIONS = [
   { href: "/math-lab", title: l("Mathematics of Networks", "网络中的数学"), body: l("Dijkstra, queueing, probability of loss and reliable transfer as live experiments.", "把 Dijkstra、排队论、丢包概率和可靠传输变成实时实验。"), color: "var(--amber)" },
   { href: "/security-lab", title: l("Adversarial Systems", "对抗性系统"), body: l("Normal behaviour → threat model → failure → defense → trade-off, in five fictional labs.", "正常行为 → 威胁模型 → 失效 → 防御 → 权衡，五个虚构实验。"), color: "var(--red)" },
   { href: "/practice", title: l("Reasoning Challenges", "推理挑战"), body: l("Predict first, then reveal. Mistakes go to a local error log for review.", "先预测，再揭晓。错题会记录在本地错题本中以便复习。"), color: "var(--teal)" },
+  { href: "/advanced", title: l("Advanced Labs", "进阶实验室"), body: l("Open real .pcap files locally, then explore cryptography, metadata leakage, consensus and agent trust.", "在本地打开真实的 .pcap 文件，再探索密码学、元数据泄露、共识与智能体信任。"), color: "var(--amber)" },
   { href: "/research", title: l("Research Notebook", "研究笔记"), body: l("Hypotheses, variables and notes for three exploratory research tracks. Export as JSON or CSV.", "三个探索性研究方向的假设、变量与笔记，可导出为 JSON 或 CSV。"), color: "var(--violet)" },
 ];
 
@@ -44,7 +45,7 @@ export function HomeSections() {
             </span>
           </div>
         </div>
-        <div className="grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
           {SECTIONS.map((s) => (
             <Link key={s.href} href={s.href} className="group bg-bg p-5 transition-colors hover:bg-panel">
               <div className="mb-4 h-px w-8 transition-all group-hover:w-14" style={{ background: s.color }} />

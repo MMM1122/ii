@@ -37,8 +37,8 @@ export function toJson(data: unknown): string {
 }
 
 /** Triggers a client-side download. Data never leaves the browser. */
-export function download(filename: string, content: string, mime: string) {
-  const blob = new Blob([content], { type: mime });
+export function download(filename: string, content: string | Uint8Array, mime: string) {
+  const blob = new Blob([content as BlobPart], { type: mime });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;

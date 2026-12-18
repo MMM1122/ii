@@ -14,6 +14,7 @@ export const NAV_ITEMS = [
   { href: "/math-lab", label: l("Math Lab", "数学实验室") },
   { href: "/security-lab", label: l("Security Lab", "安全实验室") },
   { href: "/practice", label: l("Practice", "练习") },
+  { href: "/advanced", label: l("Advanced", "进阶") },
   { href: "/research", label: l("Research", "研究笔记") },
 ];
 
