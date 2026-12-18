@@ -5,11 +5,13 @@ import { PageHeader, Tabs } from "@/components/ui/primitives";
 import { useVisitLab } from "@/components/simulation/hooks";
 import { CaptureViewer } from "./CaptureViewer";
 import { CryptoLab } from "./CryptoLab";
+import { PrivacyLab } from "./PrivacyLab";
 
-type LabId = "capture" | "crypto";
+type LabId = "capture" | "crypto" | "privacy";
 const LABS: { value: LabId; label: L }[] = [
   { value: "capture", label: l("Packet capture viewer", "抓包查看器") },
   { value: "crypto", label: l("Cryptography", "密码学") },
+  { value: "privacy", label: l("Metadata leakage", "元数据泄露") },
 ];
 
 export function AdvancedLabs() {
@@ -34,6 +36,7 @@ export function AdvancedLabs() {
         <div className="py-6">
           {lab === "capture" && <CaptureViewer />}
           {lab === "crypto" && <CryptoLab />}
+          {lab === "privacy" && <PrivacyLab />}
         </div>
       </div>
     </div>

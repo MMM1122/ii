@@ -94,8 +94,10 @@ export const TRACKS: Track[] = [
       },
     ],
     variables: "observer position (local network / ISP / server)\nencryption on/off\npadding block size\nSNI visibility\nnumber of candidate pages",
-    sources: [],
+    sources: ["privacy-lab"],
     labs: [
+      { href: "/advanced?lab=privacy", label: l("Metadata Leakage lab", "元数据泄露实验") },
+      { href: "/advanced?lab=crypto", label: l("Cryptography lab", "密码学实验") },
       { href: "/security-lab?exp=confidentiality", label: l("Confidentiality experiment", "机密性实验") },
       { href: "/security-lab?exp=authentication", label: l("Authentication experiment", "身份验证实验") },
       { href: "/protocols", label: l("Protocol Anatomy", "协议解剖") },

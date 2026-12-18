@@ -23,6 +23,7 @@ const SOURCE_LABEL: Record<string, ReturnType<typeof l>> = {
   "firewall-lab": l("Firewall Lab", "防火墙实验"),
   "availability-lab": l("Availability Lab", "可用性实验"),
   "anomaly-lab": l("Anomaly Detection Lab", "异常检测实验"),
+  "privacy-lab": l("Metadata Leakage Lab", "元数据泄露实验"),
 };
 
 function EntryCount({ n }: { n: number }) {
