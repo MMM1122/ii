@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useProgress } from "@/store/progress";
+import { DIJKSTRA_PREDICT_KEY } from "@/lib/content/path";
 import { dijkstra, reconstructPath } from "@/lib/algorithms/dijkstra";
 import { useT, l } from "@/lib/i18n";
 import { Button, Note, NumberInput, Panel, Segmented, SourceTag } from "@/components/ui/primitives";
@@ -55,6 +57,11 @@ export function DijkstraLab() {
   const cur = steps[Math.min(step, steps.length - 1)];
   const done = step >= steps.length - 1;
   const nextNode = !done ? steps[step + 1].current : null;
+  const completeExperiment = useProgress((s) => s.completeExperiment);
+  const predictFinished = predict && done && score.right > 0;
+  useEffect(() => {
+    if (predictFinished) completeExperiment(DIJKSTRA_PREDICT_KEY);
+  }, [predictFinished, completeExperiment]);
 
   // Any graph edit restarts the trace.
   const [traced, setTraced] = useState({ n: nodes.length, edges, source });

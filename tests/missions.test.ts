@@ -132,3 +132,20 @@ describe("playground missions", () => {
     expect(MISSION_BY_ID["open-db"].check(s.ctx())).toBe(true);
   });
 });
+
+describe("guided path", () => {
+  it("starts with nothing done and finishes when every stop's evidence exists", async () => {
+    const { GUIDED_PATH, DIJKSTRA_PREDICT_KEY } = await import("@/lib/content/path");
+    const { missionKey } = await import("@/lib/content/missions");
+    const empty = { topics: {}, labs: {}, experiments: {}, practice: {} };
+    expect(GUIDED_PATH.filter((s) => s.done(empty))).toEqual([]);
+    const full = {
+      topics: { a: "mastered", b: "mastered", c: "mastered" },
+      labs: { journey: 1, protocols: 1, "math-congestion": 1 },
+      experiments: { [missionKey("first-delivery")]: true, [missionKey("detour")]: true, [DIJKSTRA_PREDICT_KEY]: true, confidentiality: true },
+      practice: Object.fromEntries(Array.from({ length: 10 }, (_, i) => [`q${i}`, {}])),
+    };
+    expect(GUIDED_PATH.every((s) => s.done(full))).toBe(true);
+    expect(new Set(GUIDED_PATH.map((s) => s.id)).size).toBe(GUIDED_PATH.length);
+  });
+});
