@@ -35,6 +35,7 @@ export function GuidedPath() {
             <div className="h-1 w-48 overflow-hidden rounded-full bg-panel-2" role="progressbar" aria-valuemin={0} aria-valuemax={GUIDED_PATH.length} aria-valuenow={doneCount} aria-label={t(l("Guided path progress", "引导路径进度"))}>
               <div className="h-full rounded-full bg-teal transition-[width]" style={{ width: `${(doneCount / GUIDED_PATH.length) * 100}%` }} />
             </div>
+            <Link href="/progress" className="text-[12px] text-muted hover:text-fg">{t(l("All your progress and backups", "全部进度与备份"))} →</Link>
             {next ? (
               <Link href={next.href} className="mt-1 rounded-md bg-cyan px-3.5 py-1.5 text-[13px] font-medium text-bg hover:opacity-90">
                 {doneCount === 0 ? t(l("Begin", "开始")) : t(l("Continue", "继续"))}: {t(next.title)} →
