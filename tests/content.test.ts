@@ -89,3 +89,19 @@ describe("research notebook", () => {
     expect(lines[2]).toBe('anomaly-lab,"say ""hi""",1970-01-01T00:00:00.000Z,,2,,0.5');
   });
 });
+
+describe("glossary", () => {
+  it("has unique ids, bilingual names and valid lesson links, and searches both languages", async () => {
+    const { GLOSSARY, searchGlossary } = await import("@/lib/content/glossary");
+    expect(GLOSSARY.length).toBeGreaterThanOrEqual(60);
+    expect(new Set(GLOSSARY.map((e) => e.id)).size).toBe(GLOSSARY.length);
+    for (const e of GLOSSARY) {
+      expect(e.zh.length, e.id).toBeGreaterThan(0);
+      expect(e.definition.zh.length, e.id).toBeGreaterThan(0);
+      if (e.topic) expect(TOPIC_BY_ID[e.topic], e.id).toBeDefined();
+    }
+    expect(searchGlossary("ttl").some((e) => e.id === "ttl")).toBe(true);
+    expect(searchGlossary("拥塞窗口").some((e) => e.id === "cwnd")).toBe(true);
+    expect(searchGlossary("   ").length).toBe(GLOSSARY.length);
+  });
+});
