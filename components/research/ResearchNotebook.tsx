@@ -44,8 +44,9 @@ function Hypothesis({ track, q }: { track: Track; q: Track["questions"][number] 
         <p className="text-[13.5px] font-medium leading-snug text-fg">{t(q.question)}</p>
         <SourceTag kind="open" />
       </div>
-      <label className="mt-2 block text-[11px] uppercase tracking-wider text-faint">{t(l("Working hypothesis (editable)", "工作假设（可编辑）"))}</label>
+      <label htmlFor={`hyp-${key}`} className="mt-2 block text-[11px] uppercase tracking-wider text-faint">{t(l("Working hypothesis (editable)", "工作假设（可编辑）"))}</label>
       <textarea
+        id={`hyp-${key}`}
         value={value}
         onChange={(e) => setHypothesis(key, e.target.value)}
         rows={2}
@@ -72,8 +73,8 @@ function EntryItem({ entry }: { entry: NotebookEntry }) {
     <li className="rounded-lg border border-line bg-bg/40 p-3">
       {editing ? (
         <div className="space-y-2">
-          <input value={title} onChange={(e) => setTitle(e.target.value)} className="w-full rounded-md border border-line bg-bg px-2.5 py-1.5 text-[13px] text-fg outline-none focus:border-cyan/60" />
-          <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={4} className="w-full resize-y rounded-md border border-line bg-bg px-2.5 py-1.5 text-[13px] text-fg outline-none focus:border-cyan/60" />
+          <input aria-label={t(l("Entry title", "条目标题"))} value={title} onChange={(e) => setTitle(e.target.value)} className="w-full rounded-md border border-line bg-bg px-2.5 py-1.5 text-[13px] text-fg outline-none focus:border-cyan/60" />
+          <textarea aria-label={t(l("Entry notes", "条目内容"))} value={body} onChange={(e) => setBody(e.target.value)} rows={4} className="w-full resize-y rounded-md border border-line bg-bg px-2.5 py-1.5 text-[13px] text-fg outline-none focus:border-cyan/60" />
           <div className="flex gap-2">
             <Button size="sm" variant="primary" disabled={!title.trim()} onClick={() => { updateEntry(entry.id, { title: title.trim(), body }); setEditing(false); }}>
               {t(l("Save", "保存"))}
@@ -186,6 +187,7 @@ export function ResearchNotebook() {
 
             <Panel title={l("Experimental variables", "实验变量")} subtitle={l("One variable per line: what you would change, hold fixed, or measure.", "每行一个变量：你要改变、固定或测量的量。")}>
               <textarea
+                aria-label={t(l("Experimental variables", "实验变量"))}
                 value={variables}
                 onChange={(e) => setVariables(track.id, e.target.value)}
                 rows={6}
@@ -236,12 +238,14 @@ export function ResearchNotebook() {
                 }}
               >
                 <input
+                  aria-label={t(l("Entry title", "条目标题"))}
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder={t(l("Entry title, e.g. “Threshold 2.5 with flash crowds”", "条目标题，例如“阈值 2.5 与突发访问”"))}
                   className="w-full rounded-md border border-line bg-bg px-2.5 py-1.5 text-[13px] text-fg outline-none placeholder:text-faint focus:border-cyan/60"
                 />
                 <textarea
+                  aria-label={t(l("Entry notes", "条目内容"))}
                   value={body}
                   onChange={(e) => setBody(e.target.value)}
                   rows={3}

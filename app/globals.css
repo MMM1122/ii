@@ -11,8 +11,8 @@
   --line: #1e2b3c;
   --line-strong: #2b3d53;
   --fg: #e4ecf5;
-  --muted: #8a9bb0;
-  --faint: #5a6b80;
+  --muted: #9aabbf;
+  --faint: #7a8ba3;
   --cyan: #55dceb;
   --teal: #24c6a7;
   --violet: #a18bfa;
@@ -30,13 +30,13 @@
   --line: #dbe2ea;
   --line-strong: #c2ccd8;
   --fg: #0e1724;
-  --muted: #4d5d71;
-  --faint: #8494a8;
-  --cyan: #0b8ea0;
-  --teal: #0e9478;
-  --violet: #6a52d6;
-  --amber: #b0700f;
-  --red: #c2414b;
+  --muted: #3f4e61;
+  --faint: #5b6b80;
+  --cyan: #087080;
+  --teal: #087560;
+  --violet: #5a42c4;
+  --amber: #8a5605;
+  --red: #b3333d;
   --glow: rgba(11, 142, 160, 0.06);
   color-scheme: light;
 }

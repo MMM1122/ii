@@ -114,7 +114,7 @@ export function ReliabilityLab() {
           </div>
 
           {/* Sequence diagram */}
-          <div ref={scrollRef} className="scrollbar-thin mt-3 h-[420px] overflow-y-auto rounded-lg border border-line bg-bg">
+          <div ref={scrollRef} tabIndex={0} role="log" aria-label="Event timeline" className="scrollbar-thin mt-3 h-[420px] overflow-y-auto rounded-lg border border-line bg-bg">
             <svg viewBox={`0 0 600 ${height}`} style={{ width: "100%", height: "auto" }}>
               <text x={SX} y={16} textAnchor="middle" fontSize="12" fill="var(--fg)">{t(l("Sender", "发送方"))}</text>
               <text x={RX} y={16} textAnchor="middle" fontSize="12" fill="var(--fg)">{t(l("Receiver", "接收方"))}</text>

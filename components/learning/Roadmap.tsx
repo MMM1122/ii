@@ -207,10 +207,10 @@ export function Roadmap() {
               return (
                 <div key={m.id} className="rounded-xl border border-line bg-panel p-4">
                   <div className="flex items-baseline justify-between">
-                    <h3 className="text-[14px] font-medium">
+                    <h2 className="text-[14px] font-medium">
                       <span className="mr-2 font-mono text-faint">{String(m.index).padStart(2, "0")}</span>
                       {t(m.title)}
-                    </h3>
+                    </h2>
                     <span className="font-mono text-[11px] text-muted">{done}/{list.length}</span>
                   </div>
                   <div className="mt-2 h-[2px] w-full bg-line">

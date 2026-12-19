@@ -68,7 +68,7 @@ export function ProtocolAnatomy() {
         style={{ borderColor: active ? color : "var(--line-strong)", background: `color-mix(in srgb, ${color} ${active ? 16 : 7}%, transparent)` }}
       >
         <span className="font-mono text-[11px]" style={{ color }}>{label}</span>
-        <span className="font-mono text-[10px] text-faint">{bytes} B</span>
+        <span className="font-mono text-[10px] text-muted">{bytes} B</span>
       </motion.button>
     );
   };
@@ -381,7 +381,7 @@ export function ProtocolAnatomy() {
             <table className="w-full min-w-[560px] text-[13px]">
               <thead>
                 <tr className="text-left">
-                  <th className="w-[22%] pb-2 text-[11px] font-normal uppercase tracking-wider text-faint" />
+                  <th className="w-[22%] pb-2 text-[11px] font-normal uppercase tracking-wider text-faint"><span className="sr-only">Aspect</span></th>
                   {comparison.columns.map((c) => (
                     <th key={c.en} className="pb-2 font-medium text-fg">{t(c)}</th>
                   ))}

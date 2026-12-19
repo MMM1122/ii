@@ -31,7 +31,7 @@ function HexDump({ data, highlight }: { data: Uint8Array; highlight: [number, nu
   for (let i = 0; i < data.length; i += 16) rows.push(i);
   const inHl = (i: number) => highlight !== null && i >= highlight[0] && i < highlight[1];
   return (
-    <div className="scrollbar-thin max-h-[260px] overflow-auto font-mono text-[11.5px] leading-[1.55]">
+    <div tabIndex={0} aria-label="Hex dump" className="scrollbar-thin max-h-[260px] overflow-auto font-mono text-[11.5px] leading-[1.55]">
       {rows.map((r) => (
         <div key={r} className="flex gap-3 whitespace-pre">
           <span className="text-faint">{r.toString(16).padStart(4, "0")}</span>
@@ -139,7 +139,7 @@ export function CaptureViewer() {
         }
         bodyClassName="p-0"
       >
-        <div className="scrollbar-thin max-h-[320px] overflow-auto">
+        <div tabIndex={0} aria-label="Packet list" className="scrollbar-thin max-h-[320px] overflow-auto">
           <table className="w-full font-mono text-[12px]">
             <thead className="sticky top-0 bg-panel text-left text-faint">
               <tr>
@@ -176,13 +176,13 @@ export function CaptureViewer() {
       </Panel>
 
       {current && (
-        <div className="grid gap-5 lg:grid-cols-2">
+        <div className="grid gap-5 lg:grid-cols-2 [&>*]:min-w-0">
           <Panel title={l(`Packet ${current.index} — decoded layers`, `数据包 ${current.index}——逐层解码`)} subtitle={l("Click a field to highlight its bytes.", "点击字段以高亮对应字节。")}>
             <div className="space-y-3">
               {current.layers.length === 0 && <p className="text-[12.5px] text-faint">{current.info || t(l("Nothing decodable.", "没有可解码的内容。"))}</p>}
               {current.layers.map((layer) => (
                 <div key={layer.id + layer.range[0]}>
-                  <button type="button" onClick={() => setHighlight(layer.range)} className="text-left text-[13px] font-medium text-fg hover:text-cyan">{layer.name}</button>
+                  <button type="button" onClick={() => setHighlight(layer.range)} className="break-words text-left text-[13px] font-medium text-fg hover:text-cyan">{layer.name}</button>
                   <ul className="mt-1 space-y-0.5 border-l border-line pl-3">
                     {layer.fields.map((f, i) => (
                       <li key={i}>
@@ -190,7 +190,7 @@ export function CaptureViewer() {
                           type="button"
                           disabled={!f.range}
                           onClick={() => f.range && setHighlight(f.range)}
-                          className={`w-full text-left font-mono text-[11.5px] ${f.range && highlight && highlight[0] === f.range[0] && highlight[1] === f.range[1] ? "text-cyan" : "text-muted hover:text-fg"} disabled:cursor-default disabled:hover:text-muted`}
+                          className={`w-full break-all text-left font-mono text-[11.5px] ${f.range && highlight && highlight[0] === f.range[0] && highlight[1] === f.range[1] ? "text-cyan" : "text-muted hover:text-fg"} disabled:cursor-default disabled:hover:text-muted`}
                         >
                           <span className="text-faint">{f.name}:</span> {f.value}
                         </button>

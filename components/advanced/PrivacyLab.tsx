@@ -159,7 +159,7 @@ export function PrivacyLab() {
               <table className="font-mono text-[11px]">
                 <thead>
                   <tr>
-                    <th />
+                    <th><span className="sr-only">Site</span></th>
                     {names.map((s) => <th key={s.id} className="px-1 font-normal text-faint" title={s.name}>{s.id.slice(0, 4)}</th>)}
                   </tr>
                 </thead>
@@ -168,7 +168,8 @@ export function PrivacyLab() {
                     <tr key={names[i].id}>
                       <td className={`pr-2 ${names[i].sensitive ? "text-amber" : "text-muted"}`}>{names[i].id}</td>
                       {row.map((v, j) => (
-                        <td key={j} className="h-6 w-9 text-center" style={{ background: v ? `color-mix(in srgb, ${i === j ? "var(--teal)" : "var(--red)"} ${Math.round((v / 30) * 70) + 8}%, transparent)` : undefined }}>
+                        <td key={j} className="h-6 w-9 text-center" style={{ background: v ? `color-mix(in srgb, ${i === j ? "var(--teal)" : "var(--red)"} ${Math.round((v / 30) * 36) + 8}%, transparent)` : undefined }}>
+                          {/* Tint stays at or below 44% so the foreground text keeps enough contrast in both themes. */}
                           <span className={v ? "text-fg" : "text-faint"}>{v}</span>
                         </td>
                       ))}
