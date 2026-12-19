@@ -18,6 +18,7 @@ import { NetEdgeView, type NetFlowEdge } from "./NetEdgeView";
 import { PacketLayer } from "./PacketLayer";
 import { Inspector } from "./Inspector";
 import { EventLog } from "./EventLog";
+import { Missions } from "./Missions";
 import type { Protocol } from "@/lib/security/firewall";
 
 const nodeTypes = { net: NetNodeView };
@@ -371,6 +372,7 @@ function PlaygroundInner() {
 
           {/* Right column */}
           <div className="flex min-w-0 flex-col gap-3">
+            <Missions />
             <Inspector selection={selection} onClear={() => setSelection(null)} />
             <EventLog />
           </div>

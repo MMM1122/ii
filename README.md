@@ -12,17 +12,19 @@ Everything runs in the browser. There is no backend, no login and no paid API. E
 
 | Route | What it is |
 | --- | --- |
-| `/` | **Living Internet.** A full-screen network in which every particle is a simulated packet. Click a node to inspect its queue, counters and forwarding table. You can pause, change the packet rate, and switch between the normal, congestion and node-failure presets. |
+| `/` | **Living Internet.** A full-screen network in which every particle is a simulated packet. Click a node to inspect its queue, counters and forwarding table. You can pause, change the packet rate, and switch between the normal, congestion and node-failure presets. Below it, a guided first path of eight stops tracks what you have done and offers a Continue button. |
 | `/learn` | **Learning roadmap.** A prerequisite graph of 34 concepts in 6 modules. Each lesson runs Motivation → Prerequisites → Mental model → Mechanism → Simulation → Failure → Trade-off → Active recall, in five modes (Understand, Observe, Predict, Experiment, Design). Lessons also list common misconceptions and link to the primary standards (RFCs) for the topic. |
-| `/playground` | **Network Playground.** A React Flow topology editor with 6 node types and editable links (latency, bandwidth, loss, cost, up/down). It has a seeded deterministic simulator with send, continuous flow, pause, step and reset, plus an event log, 6 scenarios and per-node firewall rules. |
-| `/journey` | **Packet Journey.** A step-by-step HTTPS-over-TCP visit to `https://example.test`: DNS, TCP handshake, TLS 1.3, HTTP request and response. It has a timeline, autoplay, speed control and a packet inspector. |
+| `/playground` | **Network Playground.** A React Flow topology editor with 6 node types and editable links (latency, bandwidth, loss, cost, up/down). It has a seeded deterministic simulator with send, continuous flow, pause, step and reset, plus an event log, 6 scenarios and per-node firewall rules. Eight guided missions (deliver, detour, no route, overflow, absorb a burst, lossy link, firewall, open the database port) are checked against the live simulation counters, with hints and an explanation when you succeed. |
+| `/journey` | **Packet Journey.** A step-by-step HTTPS-over-TCP visit to `https://example.test`: DNS, TCP handshake, TLS 1.3, HTTP request and response. It has a timeline, autoplay, speed control and a keyboard-selectable packet inspector. With Predict each step on, you answer a short question before each stage is revealed. |
 | `/protocols` | **Protocol Anatomy.** Encapsulate and decapsulate HTTP → TCP → IP → Ethernet, and click any header field. Real checksums (RFC 1071) and CRC-32 FCS are computed. It also shows hop-by-hop vs end-to-end addressing, logical vs physical communication, and five comparisons. |
-| `/math-lab` | **Mathematics of Networks.** A: Dijkstra, editable and steppable. B: queueing and congestion. C: probability of loss vs the geometric model. D: a Selective Repeat reliability model. E: TCP congestion control (Tahoe, Reno, CUBIC) with a competing flow and Jain fairness. |
+| `/math-lab` | **Mathematics of Networks.** A: Dijkstra, editable and steppable, with a predict mode in which you pick the next settled node before it is revealed. B: queueing and congestion. C: probability of loss vs the geometric model. D: a Selective Repeat reliability model. E: TCP congestion control (Tahoe, Reno, CUBIC) with a competing flow and Jain fairness. |
 | `/security-lab` | **Adversarial Systems.** Confidentiality, Authentication & Trust, Firewall (first-match, default deny), Availability & rate limiting, and Anomaly detection. Each runs Normal → Threat model → Failure → Defense → Trade-off. |
 | `/practice` | **Reasoning challenges.** 68 original questions in 7 categories, with at least one for every roadmap topic. Lessons link to their topic's questions (`/practice?topic=…`). You predict first and the answer is revealed afterwards. Wrong answers go to a local error log, which also shows your weak concepts. |
 | `/advanced` | **Advanced labs.** A packet capture viewer that parses real `.pcap`/`.pcapng` files in the browser (Ethernet, ARP, IPv4/6, TCP, UDP, ICMP, DNS, HTTP, TLS with SNI). A cryptography lab: SHA-256 avalanche, Diffie–Hellman with a man in the middle, textbook RSA with factoring, keystream reuse. A metadata-leakage lab: website fingerprinting from encrypted sizes against padding. A Raft consensus lab with crashes and partitions. An AI agent security lab: prompt injection, tool allow-lists, confirmation and corroboration. |
 | `/research` | **Research Notebook.** Three tracks (AI for Cybersecurity, Cryptography & Privacy, AI Agent Security), each with editable hypotheses, variables, notebook entries, saved lab results and JSON/CSV export. |
 | `/resources` | Curated links to official external resources. |
+| `/progress` | **Your progress.** Lessons by module, labs visited, missions and experiments. Download a JSON backup of everything stored locally, restore it on another browser, or clear it. |
+| `/glossary` | **Glossary.** A searchable bilingual glossary (English and 简体中文) linked to the lessons. |
 
 The whole site supports English and 简体中文, and dark and light themes. Progress, settings, notes and playground topologies are stored in `localStorage`, so they survive a refresh.
 
@@ -56,10 +58,11 @@ app/                       Routes (App Router). Each page is a thin wrapper.
 components/
   layout/                  Nav, footer, providers (store rehydration, theme, lang)
   ui/primitives.tsx        Panel, Button, Slider, Tabs, Stat, SourceTag, Note…
-  home/                    Living Internet canvas
+  home/                    Living Internet canvas, guided first path
+  progress/                Progress page with backup and restore
   simulation/              Shared hooks (animation frame with cleanup), controls,
-    playground/            React Flow nodes/edges, packet overlay, inspector, log
-  learning/                Roadmap, lessons, Packet Journey, Protocol Anatomy, Practice
+    playground/            React Flow nodes/edges, packet overlay, inspector, log, missions
+  learning/                Roadmap, lessons, Packet Journey, Protocol Anatomy, Practice, Glossary
   math/                    Dijkstra, congestion, loss and reliability labs
   security/                Five security experiments and the experiment frame
   advanced/                Capture viewer, crypto, metadata leakage, Raft, agent security
@@ -83,7 +86,9 @@ lib/
   algorithms/dijkstra.ts   Routing engine with step-by-step trace
   security/                Firewall policy engine, confidentiality observer,
                            certificate verification model, anomaly detector
-  content/                 Curriculum, questions, journey stages, scenarios, research
+  content/                 Curriculum, questions, journey stages and checkpoints,
+                           scenarios, missions, guided path, glossary, research
+  progress/backup.ts       Local backup format and validation
   research/export.ts       JSON / CSV export
   i18n/                    Bilingual strings and translator hook
 store/                     Zustand stores (settings, progress, research, playground)
