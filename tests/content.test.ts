@@ -105,3 +105,18 @@ describe("glossary", () => {
     expect(searchGlossary("   ").length).toBe(GLOSSARY.length);
   });
 });
+
+import { CHECKPOINTS } from "@/lib/content/journeyCheckpoints";
+
+describe("journey checkpoints", () => {
+  it("only refer to real stages and have a valid answer", () => {
+    const ids = new Set(STAGES.map((s) => s.id));
+    for (const [id, c] of Object.entries(CHECKPOINTS)) {
+      expect(ids.has(id), id).toBe(true);
+      expect(c.options.length).toBeGreaterThanOrEqual(3);
+      expect(c.answer).toBeGreaterThanOrEqual(0);
+      expect(c.answer).toBeLessThan(c.options.length);
+    }
+    expect(Object.keys(CHECKPOINTS).length).toBe(STAGES.length - 1);
+  });
+});

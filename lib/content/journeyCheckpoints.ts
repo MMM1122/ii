@@ -39,22 +39,22 @@ export const CHECKPOINTS: Record<string, Checkpoint> = {
     question: l("TCP is connected. Why can't the browser send GET / yet?", "TCP 已连接。为什么浏览器还不能发送 GET /？"),
     options: [
       l("The server has not opened port 443", "服务器还没有打开 443 端口"),
-      l("For https, it must first verify the server's identity and agree on encryption keys (TLS)", "对于 https，必须先验证服务器身份并协商加密密钥（TLS）"),
       l("HTTP must wait for the DNS TTL to expire", "HTTP 必须等待 DNS TTL 过期"),
       l("The router has to approve the request", "路由器必须批准该请求"),
+      l("For https, it must first verify the server's identity and agree on encryption keys (TLS)", "对于 https，必须先验证服务器身份并协商加密密钥（TLS）"),
     ],
-    answer: 1,
+    answer: 3,
     explain: l("The TLS handshake authenticates the server with its certificate and derives session keys, so the request that follows is private and tamper-evident.", "TLS 握手通过证书认证服务器并派生会话密钥，因此随后的请求是私密的，且篡改可被发现。"),
   },
   "http-req": {
     question: l("The browser sends GET / inside TLS. What can a passive observer on the network see of it?", "浏览器在 TLS 中发送 GET /。网络上的被动观察者能看到它的什么？"),
     options: [
       l("The full request, including the path and cookies", "完整的请求，包括路径和 Cookie"),
-      l("Only that encrypted application data of some size went to 198.51.100.10:443, and when", "只能看到某个大小的加密应用数据在某个时间发往 198.51.100.10:443"),
       l("Nothing at all, not even that a connection exists", "什么都看不到，连连接是否存在都不知道"),
+      l("Only that encrypted application data of some size went to 198.51.100.10:443, and when", "只能看到某个大小的加密应用数据在某个时间发往 198.51.100.10:443"),
       l("The path, but not the cookies", "能看到路径，但看不到 Cookie"),
     ],
-    answer: 1,
+    answer: 2,
     explain: l("The HTTP request is encrypted inside TLS records. IP addresses, ports, sizes and timing stay visible because routers need some of them and the rest cannot be hidden by encryption alone.", "HTTP 请求被加密在 TLS 记录中。IP 地址、端口、大小和时间仍可见：路由器需要其中一部分，其余的仅靠加密无法隐藏。"),
   },
   "http-res": {
@@ -71,12 +71,12 @@ export const CHECKPOINTS: Record<string, Checkpoint> = {
   arrive: {
     question: l("The HTML has arrived. It references a stylesheet on the same server. What usually happens next?", "HTML 已经到达，其中引用了同一服务器上的一个样式表。接下来通常会发生什么？"),
     options: [
-      l("A brand-new DNS lookup, TCP handshake and TLS handshake for every file", "为每个文件重新进行 DNS 查询、TCP 握手和 TLS 握手"),
       l("The browser reuses the open connection and requests the stylesheet right away", "浏览器复用已打开的连接，立即请求样式表"),
+      l("A brand-new DNS lookup, TCP handshake and TLS handshake for every file", "为每个文件重新进行 DNS 查询、TCP 握手和 TLS 握手"),
       l("The server pushes the whole website at once", "服务器一次性推送整个网站"),
       l("Nothing; HTML pages cannot load other files", "什么都不会发生；HTML 页面无法加载其他文件"),
     ],
-    answer: 1,
+    answer: 0,
     explain: l("Persistent connections let later requests skip DNS, TCP and TLS setup. That is why the first request of a page is the slowest.", "持久连接使后续请求可以跳过 DNS、TCP 和 TLS 的建立过程。这就是页面的第一个请求最慢的原因。"),
   },
 };
