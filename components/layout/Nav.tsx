@@ -52,7 +52,7 @@ export function Nav() {
             type="button"
             onClick={() => setLang(lang === "en" ? "zh" : "en")}
             className="rounded-md border border-line px-2 py-1 font-mono text-[12px] text-muted hover:border-line-strong hover:text-fg"
-            aria-label={lang === "en" ? "切换到中文" : "Switch to English"}
+            aria-label={lang === "en" ? "中文 · 切换到中文" : "EN · Switch to English"}
           >
             {lang === "en" ? "中文" : "EN"}
           </button>

@@ -3,6 +3,7 @@
  * They are not drawn from any course's exams and do not imply any exam format.
  */
 import { l, type L } from "../i18n/plain";
+import { EXTRA_QUESTIONS } from "./questionsExtra";
 
 export type Category = "conceptual" | "tracing" | "routing" | "encapsulation" | "numerical" | "diagnosis" | "security";
 
@@ -55,7 +56,7 @@ const SIM = {
   anomaly: { href: "/security-lab?exp=anomaly", label: l("Anomaly Detection Lab", "异常检测实验") },
 };
 
-export const QUESTIONS: Question[] = [
+const CORE_QUESTIONS: Question[] = [
   // ---------- Numerical / predict ----------
   {
     id: "q-queue-growth", kind: "mc", category: "numerical", predict: true, topic: "performance", sim: SIM.queue,
@@ -129,7 +130,7 @@ export const QUESTIONS: Question[] = [
     options: [l("Forwarding is done by hosts; routing by routers", "转发由主机完成；路由由路由器完成"), l("Forwarding is a local per-packet table lookup; routing computes the tables network-wide", "转发是本地逐包查表；路由在全网范围内计算这些表"), l("They are two names for the same thing", "它们是同一事物的两个名称"), l("Routing happens at the link layer", "路由发生在链路层")],
     answer: 1,
     explanation: l("Forwarding (data plane) moves each packet from an input to an output using the table; routing (control plane) runs algorithms such as Dijkstra to fill that table.", "转发（数据平面）根据表把每个包从输入移到输出；路由（控制平面）运行 Dijkstra 等算法来填写该表。"),
-    misconception: l("Using the words interchangeably hides the difference in timescale: nanoseconds per packet versus seconds to converge.", "混用这两个词会掩盖时间尺度上的差异：每个包纳秒级 vs 收敛需要秒级。"),
+    misconception: l("Using \"forwarding\" and \"routing\" interchangeably hides the difference in timescale: nanoseconds per packet versus seconds to converge.", "混用“转发”和“路由”这两个词会掩盖时间尺度上的差异：每个包纳秒级 vs 收敛需要秒级。"),
   },
   {
     id: "q-udp-dns", kind: "mc", category: "conceptual", topic: "udp", sim: SIM.anatomy,
@@ -153,7 +154,7 @@ export const QUESTIONS: Question[] = [
     options: [l("the network; the receiver", "网络；接收方"), l("the receiver; the network", "接收方；网络"), l("the sender; the receiver", "发送方；接收方"), l("both protect only the sender", "两者都只保护发送方")],
     answer: 1,
     explanation: l("Flow control (rwnd) stops a sender overrunning the receiver's buffer. Congestion control (cwnd) stops senders collectively overrunning router queues.", "流量控制（rwnd）防止发送方淹没接收方缓冲区。拥塞控制（cwnd）防止所有发送方共同淹没路由器队列。"),
-    misconception: l("Treating them as the same mechanism because both limit how much a sender may transmit.", "因为两者都限制发送量，就把它们当作同一机制。"),
+    misconception: l("Treating flow control and congestion control as the same mechanism because both limit how much a sender may transmit.", "因为两者都限制发送量，就把流量控制和拥塞控制当作同一机制。"),
   },
   {
     id: "q-dns-ttl", kind: "mc", category: "conceptual", topic: "dns", sim: SIM.journey,
@@ -248,7 +249,7 @@ export const QUESTIONS: Question[] = [
     prompt: l("A 100-byte HTTP message is sent over TCP/IPv4/Ethernet with no options. How many bytes is the Ethernet frame, including the 4-byte FCS (no preamble)?", "一条 100 字节的 HTTP 消息通过 TCP/IPv4/以太网发送，无任何选项。以太网帧包含 4 字节 FCS（不含前导码）共多少字节？"),
     answer: 158, tolerance: 0, unit: l("bytes", "字节"),
     explanation: l("100 + 20 (TCP) + 20 (IP) + 14 (Ethernet header) + 4 (FCS) = 158 bytes.", "100 + 20（TCP）+ 20（IP）+ 14（以太网首部）+ 4（FCS）= 158 字节。"),
-    misconception: l("Forgetting the Ethernet trailer, or counting the TCP header as 8 bytes (that is UDP).", "忘记以太网尾部，或把 TCP 首部算成 8 字节（那是 UDP）。"),
+    misconception: l("Thinking an Ethernet frame is just a header plus payload. It also ends with a 4-byte FCS trailer; and a TCP header is 20 bytes, not UDP's 8.", "以为以太网帧只有首部加载荷。它末尾还有 4 字节的 FCS 尾部；另外 TCP 首部是 20 字节，而不是 UDP 的 8 字节。"),
   },
   {
     id: "q-mac-changes", kind: "mc", category: "encapsulation", topic: "mac", sim: SIM.anatomy,
@@ -348,3 +349,5 @@ export const QUESTIONS: Question[] = [
     misconception: l("Assuming all attackers have the same capabilities; threat models must state them explicitly.", "以为所有攻击者能力相同；威胁模型必须明确说明这些能力。"),
   },
 ];
+
+export const QUESTIONS: Question[] = [...CORE_QUESTIONS, ...EXTRA_QUESTIONS];

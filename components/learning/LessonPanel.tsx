@@ -2,9 +2,13 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { MODULES, TOPIC_BY_ID, TOPICS, type Topic } from "@/lib/content/curriculum";
+import { QUESTIONS } from "@/lib/content/questions";
+import { TOPIC_REFERENCES } from "@/lib/content/references";
 import { useProgress, type TopicStatus } from "@/store/progress";
 import { useT, l, type L } from "@/lib/i18n";
 import { Segmented, SourceTag, Button } from "@/components/ui/primitives";
+
+const GENERAL_MISCONCEPTION = /^(Assuming|Believing|Thinking|Treating|Equating|Confusing|Expecting|Relying|Mixing up|Judging|Lumping|Using)\b/;
 
 type Mode = "understand" | "observe" | "predict" | "experiment" | "design";
 
@@ -26,7 +30,7 @@ function Step({ n, title, children, tag }: { n: number; title: L; children: Reac
       </div>
       <div className="pb-5">
         <div className="flex items-center gap-2">
-          <h4 className="text-[12px] font-medium uppercase tracking-wider text-faint">{t(title)}</h4>
+          <h3 className="text-[12px] font-medium uppercase tracking-wider text-faint">{t(title)}</h3>
           {tag}
         </div>
         <div className="mt-1 text-[14px] leading-relaxed text-fg/90">{children}</div>
@@ -45,6 +49,13 @@ export function LessonPanel({ topic, onClose, onSelect }: { topic: Topic; onClos
   const mod = MODULES.find((m) => m.id === topic.module)!;
   const L = topic.lesson;
   const unlocks = TOPICS.filter((x) => x.prereqs.includes(topic.id));
+  const topicQuestions = QUESTIONS.filter((q) => q.topic === topic.id);
+  // Show only misconceptions that read on their own (general beliefs, not answer-specific slips).
+  const misconceptions = topicQuestions
+    .map((q) => q.misconception)
+    .filter((m) => GENERAL_MISCONCEPTION.test(m.en) && !/the issue/i.test(m.en))
+    .slice(0, 3);
+  const refs = TOPIC_REFERENCES[topic.id] ?? [];
 
   // Opening a lesson marks it as "learning" the first time.
   useEffect(() => {
@@ -184,8 +195,44 @@ export function LessonPanel({ topic, onClose, onSelect }: { topic: Topic; onClos
             </Step>
           </>
         )}
-        {unlocks.length > 0 && (
+        {(mode === "understand" || mode === "predict") && topicQuestions.length > 0 && (
           <div className="mt-2 border-t border-line pt-3">
+            {misconceptions.length > 0 && (
+              <>
+                <div className="mb-1.5 flex items-center gap-2">
+                  <h3 className="text-[11px] font-normal uppercase tracking-wider text-faint">{t(l("Common misconceptions", "常见误解"))}</h3>
+                  <SourceTag kind="derived" />
+                </div>
+                <ul className="space-y-1.5">
+                  {misconceptions.map((m) => (
+                    <li key={m.en} className="border-l-2 border-amber/50 pl-2.5 text-[13px] leading-relaxed text-muted">{t(m)}</li>
+                  ))}
+                </ul>
+              </>
+            )}
+            <Link href={`/practice?topic=${topic.id}`} className="mt-2.5 inline-flex items-center gap-1.5 rounded-md border border-line px-3 py-1.5 text-[13px] text-fg hover:border-cyan hover:text-cyan">
+              {t(l(`Practise this topic (${topicQuestions.length} question${topicQuestions.length === 1 ? "" : "s"})`, `练习本主题（${topicQuestions.length} 道题）`))} →
+            </Link>
+          </div>
+        )}
+        {mode === "understand" && refs.length > 0 && (
+          <div className="mt-3 border-t border-line pt-3">
+            <div className="mb-1.5 flex items-center gap-2">
+              <h3 className="text-[11px] font-normal uppercase tracking-wider text-faint">{t(l("Primary standards", "原始标准"))}</h3>
+              <SourceTag kind="verified" />
+            </div>
+            <ul className="space-y-2">
+              {refs.map((r) => (
+                <li key={r.href} className="text-[13px] leading-snug">
+                  <a href={r.href} target="_blank" rel="noopener noreferrer" className="text-fg underline decoration-line-strong underline-offset-2 hover:text-cyan hover:decoration-cyan">{r.label}</a>
+                  <span className="block text-[12px] text-muted">{t(r.note)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {unlocks.length > 0 && (
+          <div className="mt-3 border-t border-line pt-3">
             <div className="mb-1.5 text-[11px] uppercase tracking-wider text-faint">{t(l("This unlocks", "解锁后续"))}</div>
             <div className="flex flex-wrap gap-1.5">
               {unlocks.map((u) => (

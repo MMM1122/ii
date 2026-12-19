@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { CATEGORY_LABEL, QUESTIONS, type Category, type Question } from "@/lib/content/questions";
 import { TOPIC_BY_ID } from "@/lib/content/curriculum";
 import { useProgress } from "@/store/progress";
@@ -123,17 +124,22 @@ export function Practice() {
   const clearErrorLog = useProgress((s) => s.clearErrorLog);
   const [category, setCategory] = useState<Category | "all">("all");
   const [filter, setFilter] = useState<Filter>("all");
+  // Lessons link here with ?topic=<id> to show only that topic's questions.
+  const router = useRouter();
+  const topicParam = useSearchParams().get("topic");
+  const topicFilter = topicParam && TOPIC_BY_ID[topicParam] ? topicParam : null;
 
   const list = useMemo(
     () =>
       QUESTIONS.map((q, i) => ({ q, i })).filter(({ q }) => {
+        if (topicFilter && q.topic !== topicFilter) return false;
         if (category !== "all" && q.category !== category) return false;
         if (filter === "unanswered") return !practice[q.id];
         if (filter === "incorrect") return practice[q.id] && !practice[q.id].correct;
         if (filter === "predict") return q.predict;
         return true;
       }),
-    [category, filter, practice],
+    [category, filter, practice, topicFilter],
   );
 
   const answered = Object.keys(practice).length;
@@ -187,6 +193,12 @@ export function Practice() {
                 </button>
               ))}
             </div>
+            {topicFilter && (
+              <button type="button" onClick={() => router.replace("/practice", { scroll: false })} className="inline-flex items-center gap-1.5 rounded-full border border-cyan/60 px-3 py-1 text-[12px] text-cyan hover:bg-cyan/10">
+                {t(l("Topic", "主题"))}: {t(TOPIC_BY_ID[topicFilter].title)} <span aria-hidden="true">✕</span>
+                <span className="sr-only">{t(l("(clear filter)", "（清除筛选）"))}</span>
+              </button>
+            )}
             <span className="ml-auto font-mono text-[12px] text-muted">{list.length} {t(l("shown", "道显示"))}</span>
           </div>
           <div className="space-y-4">
