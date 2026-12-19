@@ -3,6 +3,7 @@ import { TRACKS } from "@/lib/content/research";
 import { RESOURCES, RESOURCE_BY_ID } from "@/lib/content/resources";
 import { resultsToCsv } from "@/lib/research/export";
 import { QUESTIONS } from "@/lib/content/questions";
+import { TOPIC_REFERENCES } from "@/lib/content/references";
 import { TOPICS, TOPIC_BY_ID, MODULES } from "@/lib/content/curriculum";
 import { STAGES } from "@/lib/content/journey";
 import { playgroundScenarios, livingTopology } from "@/lib/content/topologies";
@@ -16,6 +17,20 @@ describe("content integrity", () => {
       expect(TOPIC_BY_ID[q.topic], `topic for ${q.id}`).toBeDefined();
       if (q.kind === "mc") expect(q.answer).toBeLessThan(q.options.length);
       expect(q.prompt.zh.length).toBeGreaterThan(0);
+    }
+  });
+  it("has at least one practice question for every roadmap topic", () => {
+    const covered = new Set(QUESTIONS.map((q) => q.topic));
+    const missing = TOPICS.filter((tp) => !covered.has(tp.id)).map((tp) => tp.id);
+    expect(missing).toEqual([]);
+  });
+  it("links standards only to known topics, over HTTPS, with bilingual notes", () => {
+    for (const [topicId, refs] of Object.entries(TOPIC_REFERENCES)) {
+      expect(TOPIC_BY_ID[topicId], topicId).toBeDefined();
+      for (const r of refs) {
+        expect(r.href).toMatch(/^https:\/\/(www\.rfc-editor\.org\/rfc\/rfc\d+|csrc\.nist\.gov\/)/);
+        expect(r.note.zh.length).toBeGreaterThan(0);
+      }
     }
   });
   it("covers all seven question categories", () => {

@@ -59,7 +59,7 @@ export function LossLab() {
     <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
       <div className="space-y-4">
         <Panel title={l("Lab C — Probability of packet loss", "实验 C —— 丢包概率")} subtitle={l("Each dot is one packet's first transmission", "每个点代表一个包的首次传输")}>
-          <div className="flex flex-wrap gap-[3px]" aria-label="Transmission outcomes">
+          <div className="flex flex-wrap gap-[3px]" role="group" aria-label="Transmission outcomes">
             {Array.from({ length: Math.min(n, 400) }, (_, i) => (
               <span
                 key={i}

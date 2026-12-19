@@ -62,6 +62,7 @@ const S = {
   avail: { href: "/security-lab?exp=availability", label: l("Availability Experiment", "可用性实验") },
   anomaly: { href: "/security-lab?exp=anomaly", label: l("Anomaly Detection Lab", "异常检测实验") },
   home: { href: "/", label: l("Living Internet", "活的互联网") },
+  tcpcc: { href: "/math-lab?lab=tcp-cc", label: l("TCP Congestion Control Lab", "TCP 拥塞控制实验") },
 };
 
 function t(
@@ -253,9 +254,9 @@ export const TOPICS: Topic[] = [
     failure: l("Without it, retransmissions add load to already-full queues — congestion collapse.", "没有它，重传会给已满的队列增加负载——即拥塞崩溃。"),
     tradeoff: l("Fair sharing and stability versus never using all capacity instantly; loss is an imperfect signal on wireless links.", "公平共享和稳定性，对比无法瞬间用满全部容量；在无线链路上丢包是不完美的信号。"),
     recall: { q: l("What does a sender do in AIMD when it detects loss?", "在 AIMD 中，发送方检测到丢包时会怎么做？"), a: l("Cuts its congestion window multiplicatively (e.g. in half).", "将拥塞窗口按乘性减少（例如减半）。") },
-    observe: l("In the congestion lab, see what happens to loss when offered load exceeds capacity.", "在拥塞实验中，观察提供的负载超过容量时丢包如何变化。"),
+    observe: l("In the TCP congestion control lab, compare Tahoe, Reno and CUBIC: watch the window collapse after each loss, then add a second flow and see whether the two converge to a fair share.", "在 TCP 拥塞控制实验中比较 Tahoe、Reno 和 CUBIC：观察每次丢包后窗口如何骤降，然后加入第二条流，看两者是否收敛到公平份额。"),
     design: l("Why decrease multiplicatively but increase additively? What if both were additive?", "为什么乘性减、加性增？如果两者都是加性的会怎样？"),
-    sim: S.queue,
+    sim: S.tcpcc,
   }),
 
   /* ---------------- Module 4 ---------------- */

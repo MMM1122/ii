@@ -37,7 +37,7 @@ export function LineChart({
   const ticks = [0, 0.5, 1].map((f) => f * maxVal);
   return (
     <div>
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" style={{ height }} preserveAspectRatio="none" role="img">
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" style={{ height }} preserveAspectRatio="none" role="img" aria-label={[yLabel ? t(yLabel) : null, series.map((s) => `${t(s.label)}: ${s.data.length ? formatY(s.data[s.data.length - 1]) : "–"}`).join(", ")].filter(Boolean).join(" · ")}>
         {ticks.map((v) => (
           <g key={v}>
             <line x1={pad.l} x2={W - pad.r} y1={y(v)} y2={y(v)} stroke="var(--line)" strokeWidth="1" vectorEffect="non-scaling-stroke" />

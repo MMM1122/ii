@@ -6,7 +6,7 @@ import { applyLivingPreset, LIVING_FAILED_NODE, livingTopology, type LivingPrese
 import type { Flow } from "@/lib/engine/packetSim";
 import type { NetNode, Topology } from "@/lib/engine/graph";
 import { createRng } from "@/lib/engine/random";
-import { useAnimationFrame, useElementSize, usePalette, useTicker } from "@/components/simulation/hooks";
+import { useAnimationFrame, useElementSize, useInView, usePalette, useReducedMotion, useTicker } from "@/components/simulation/hooks";
 import { drawNodeShape, nodeColor, setupCanvas, withAlpha } from "@/components/visualization/canvasNet";
 import { useT, l } from "@/lib/i18n";
 import { Segmented, Slider, Stat, fmt } from "@/components/ui/primitives";
@@ -39,7 +39,10 @@ export function LivingInternet() {
   const base = useMemo(() => livingTopology(), []);
   const [preset, setPreset] = useState<LivingPreset>("normal");
   const [rate, setRate] = useState(90);
-  const [running, setRunning] = useState(true);
+  // Respect prefers-reduced-motion: start paused until the visitor presses Resume.
+  const reducedMotion = useReducedMotion();
+  const [userRunning, setUserRunning] = useState<boolean | null>(null);
+  const running = userRunning ?? !reducedMotion;
   const [selected, setSelected] = useState<string | null>(null);
   const [sim] = useState(() => {
     const topo = applyLivingPreset(base, "normal");
@@ -51,7 +54,9 @@ export function LivingInternet() {
   const [wrapRef, size] = useElementSize<HTMLDivElement>();
   const activity = useRef(new Map<string, number>());
   const lastCounts = useRef(new Map<string, number>());
-  useTicker(true, 6);
+  // Stop drawing and HUD refreshes while the hero is scrolled out of view.
+  const visible = useInView(wrapRef);
+  useTicker(visible, 6);
 
   // Apply preset / rate changes to the running simulation.
   useEffect(() => {
@@ -209,7 +214,7 @@ export function LivingInternet() {
   useAnimationFrame((dt) => {
     if (running) sim.advanceTo(sim.time + dt * TIME_SCALE);
     draw();
-  }, true);
+  }, visible);
 
   useEffect(() => {
     draw();
@@ -231,6 +236,24 @@ export function LivingInternet() {
     }
     setSelected(best);
   };
+  // Keyboard access: arrow keys cycle through nodes, Escape clears the selection.
+  const onKeyDown = (e: React.KeyboardEvent<HTMLCanvasElement>) => {
+    const ids = sim.topology.nodes.map((n) => n.id);
+    if (!ids.length) return;
+    const i = selected ? ids.indexOf(selected) : -1;
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+      e.preventDefault();
+      setSelected(ids[(i + 1) % ids.length]);
+    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+      e.preventDefault();
+      setSelected(ids[(i - 1 + ids.length) % ids.length]);
+    } else if (e.key === "Escape") {
+      setSelected(null);
+    } else if (e.key === " ") {
+      e.preventDefault();
+      setUserRunning(!running);
+    }
+  };
   const sel = selected ? sim.node(selected) : null;
   const selStats = selected ? sim.nodes.get(selected) : null;
   const inFlight = [...sim.packets.values()].filter((p) => p.state === "transit").length;
@@ -242,10 +265,14 @@ export function LivingInternet() {
       <canvas
         ref={canvasRef}
         onClick={onClick}
-        className="absolute inset-0 cursor-crosshair"
-        role="img"
-        aria-label={t(l("Live simulated network. Click a node to inspect it.", "实时模拟网络。点击节点查看其状态。"))}
+        onKeyDown={onKeyDown}
+        tabIndex={0}
+        className="absolute inset-0 cursor-crosshair outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cyan/60"
+        role="application"
+        aria-roledescription={t(l("network simulation", "网络模拟"))}
+        aria-label={t(l("Live simulated network. Click a node, or use the arrow keys, to inspect it. Space pauses.", "实时模拟网络。点击节点或使用方向键查看节点状态，空格键暂停。"))}
       />
+      <p className="sr-only" aria-live="polite">{sel ? `${sel.name}, ${t(NODE_TYPE_LABEL[sel.type])}, ${sel.address}` : ""}</p>
 
       {/* Intro */}
       <div className="pointer-events-none absolute left-0 top-0 z-10 w-full px-6 pt-10 lg:w-[40%] lg:pl-[max(1.5rem,calc((100vw-1440px)/2+1.25rem))] lg:pt-[12vh]">
@@ -288,7 +315,7 @@ export function LivingInternet() {
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
-            onClick={() => setRunning((r) => !r)}
+            onClick={() => setUserRunning(!running)}
             className="inline-flex h-8 items-center gap-1.5 rounded-md border border-line bg-panel-2 px-3 text-[12.5px] text-fg hover:border-line-strong"
           >
             {running ? t(l("Pause", "暂停")) : t(l("Resume", "继续"))}
