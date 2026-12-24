@@ -216,7 +216,7 @@ export function NotebookPage() {
                     <BookmarkButton activity={r} seed={i.seed} />
                   </div>
                   {open && (
-                    <div className="space-y-3 pb-5">
+                    <div className="max-w-4xl space-y-3 pb-5">
                       {r.module !== "independent" && (
                         <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1.5 border-l-2 border-line-strong pl-3">
                           <p className="min-w-0 flex-1 text-[13px] leading-relaxed text-muted">{title !== t(r.question) && t(r.question)} <span className="block text-[11.5px] text-faint">{t(l("Created", "创建于"))} {date(i.createdAt)}</span></p>

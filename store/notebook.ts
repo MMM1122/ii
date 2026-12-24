@@ -314,5 +314,6 @@ export const useNotebook = create<NotebookState>()((set, get) => {
 
 /** An image of a note, or null if it is missing. */
 export async function loadImage(id: string): Promise<Blob | null> {
-  return (await db.loadBlob(await database(), id))?.data ?? null;
+  const data: unknown = (await db.loadBlob(await database(), id))?.data;
+  return data instanceof Blob ? data : null;
 }

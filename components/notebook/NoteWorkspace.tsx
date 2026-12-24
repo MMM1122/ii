@@ -30,7 +30,7 @@ function Section({ title, children, onClose }: { title: Text; children: React.Re
   return (
     <section>
       <div className="mb-1.5 flex items-center justify-between gap-2">
-        <h4 className="text-[11px] font-normal uppercase tracking-wider text-faint">{t(title)}</h4>
+        <p className="text-[11px] uppercase tracking-wider text-faint">{t(title)}</p>
         {onClose && <button type="button" onClick={onClose} className="text-[11.5px] text-muted hover:text-fg">{t(l("Hide", "收起"))}</button>}
       </div>
       {children}
@@ -181,7 +181,7 @@ export function NoteWorkspace({ activity, seed, sourceRun, inNotebook = false, a
         </Section>
       )}
       {record?.sketch && open !== "sketch" && !sketchIsEmpty(record.sketch) && (
-        <button type="button" onClick={() => setOpen("sketch")} className="block w-full overflow-hidden rounded-lg border border-line hover:border-line-strong" aria-label={t(l("Edit architecture sketch", "编辑架构草图"))}>
+        <button type="button" onClick={() => setOpen("sketch")} className="block w-full overflow-hidden rounded-lg border border-line bg-panel hover:border-line-strong" aria-label={t(l("Edit architecture sketch", "编辑架构草图"))}>
           <SketchSvg sketch={record.sketch} colors={colors} label={t(l("Architecture sketch", "架构草图"))} className="max-h-56 w-full" />
         </button>
       )}

@@ -62,7 +62,7 @@ function Panel({ activity, variant = "note", className = "", defaultOpen = false
         {t(l("My notes", "我的笔记"))}
         {used && <span className="h-1.5 w-1.5 rounded-full bg-cyan" role="img" aria-label={t(l("has notes", "已有笔记"))} />}
       </button>
-      {open && <div id={id} className="mt-1.5 rounded-lg border border-line-strong bg-panel-2/30 p-3"><NoteWorkspace activity={activity} autoFocus={touched} /></div>}
+      {open && <div id={id} className="mt-1.5 max-w-4xl rounded-lg border border-line-strong bg-panel-2/30 p-3"><NoteWorkspace activity={activity} autoFocus={touched} /></div>}
     </div>
   );
 }

@@ -28,26 +28,26 @@ export function Nav() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-bg/80 backdrop-blur-md">
-      <div className="mx-auto flex h-14 max-w-[1440px] items-center gap-6 px-5">
-        <Link href="/" className="flex items-center gap-2.5 text-[15px] font-medium tracking-tight text-fg" onClick={() => setOpen(false)}>
+      <div className="mx-auto flex h-14 max-w-[1440px] items-center gap-3 px-5 xl:gap-6">
+        <Link href="/" className="flex shrink-0 items-center gap-2.5 whitespace-nowrap text-[15px] font-medium tracking-tight text-fg" onClick={() => setOpen(false)}>
           <Logo />
           <span>The Invisible Internet</span>
         </Link>
-        <nav className="hidden flex-1 items-center gap-1 lg:flex" aria-label="Main">
+        <nav className="hidden flex-1 items-center lg:flex xl:gap-1" aria-label="Main">
           {NAV_ITEMS.map((item) => {
             const active = pathname === item.href || pathname.startsWith(item.href + "/");
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`rounded-md px-2.5 py-1.5 text-[13px] transition-colors ${active ? "bg-panel-2 text-fg" : "text-muted hover:text-fg"}`}
+                className={`whitespace-nowrap rounded-md px-1.5 py-1.5 text-[13px] transition-colors xl:px-2.5 ${active ? "bg-panel-2 text-fg" : "text-muted hover:text-fg"}`}
               >
                 {t(item.label)}
               </Link>
             );
           })}
         </nav>
-        <div className="ml-auto flex items-center gap-1.5 lg:ml-0">
+        <div className="ml-auto flex shrink-0 items-center gap-1.5 whitespace-nowrap lg:ml-0">
           <Link
             href="/notebook"
             onClick={() => setOpen(false)}
