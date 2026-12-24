@@ -4,6 +4,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { DEFAULT_ENCAP, encapsulate, headersOnSegment, HOP_PATH, type EncapsulationInput } from "@/lib/engine/protocols";
 import { COMPARISONS, LAYERS } from "@/lib/content/comparisons";
 import { useT, l, type L } from "@/lib/i18n";
+import { ActivityNotes } from "@/components/notebook/ActivityNotes";
+import { LAB_ACTIVITY } from "@/lib/notebook/activities";
 import { Button, Note, PageHeader, Panel, Segmented, SourceTag, Tabs } from "@/components/ui/primitives";
 import { useVisitLab } from "@/components/simulation/hooks";
 
@@ -84,6 +86,7 @@ export function ProtocolAnatomy() {
         )}
       />
       <div className="mx-auto max-w-[1440px] space-y-5 px-5 py-6">
+        <ActivityNotes activity={LAB_ACTIVITY.protocols} />
         {/* Encapsulation */}
         <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_400px]">
           <Panel title={l("Encapsulation & decapsulation", "封装与解封装")} subtitle={l("Click any header to inspect its fields", "点击任意首部查看其字段")}>

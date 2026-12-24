@@ -1,8 +1,11 @@
 /**
- * Backup and restore of the site's local data. Everything lives in this
- * browser's localStorage; a backup is a plain JSON file the learner keeps.
+ * Backup and restore of the site's local data. Progress lives in this browser's
+ * localStorage and notes in its IndexedDB; a backup is a plain JSON file the
+ * learner keeps, with the notes in an optional `notebook` section.
  * Pure functions only, so they are unit-testable.
  */
+
+import { parseNotebookBackup, type NotebookBackup, type ParsedNotebook } from "@/lib/notebook/backup";
 
 /** localStorage keys written by the site's persisted stores. */
 export const BACKUP_KEYS = ["ii-progress", "ii-research", "ii-playground", "ii-settings"] as const;
@@ -13,9 +16,11 @@ export interface Backup {
   version: 1;
   exportedAt: string;
   data: Partial<Record<BackupKey, unknown>>;
+  /** Added with the notebook. Older backups do not have it. */
+  notebook?: NotebookBackup;
 }
 
-export function buildBackup(read: (key: string) => string | null, now = new Date()): Backup {
+export function buildBackup(read: (key: string) => string | null, now = new Date(), notebook?: NotebookBackup): Backup {
   const data: Backup["data"] = {};
   for (const key of BACKUP_KEYS) {
     const raw = read(key);
@@ -26,10 +31,10 @@ export function buildBackup(read: (key: string) => string | null, now = new Date
       // Skip a corrupted entry rather than failing the whole export.
     }
   }
-  return { app: "the-invisible-internet", version: 1, exportedAt: now.toISOString(), data };
+  return { app: "the-invisible-internet", version: 1, exportedAt: now.toISOString(), data, ...(notebook ? { notebook } : {}) };
 }
 
-export type ParseResult = { ok: true; entries: [BackupKey, string][] } | { ok: false; error: string };
+export type ParseResult = { ok: true; entries: [BackupKey, string][]; notebook: ParsedNotebook | null } | { ok: false; error: string };
 
 /** Validates a backup file and returns the localStorage entries to write. Unknown keys are ignored. */
 export function parseBackup(text: string): ParseResult {
@@ -52,6 +57,12 @@ export function parseBackup(text: string): ParseResult {
     }
     entries.push([key, JSON.stringify(value)]);
   }
-  if (!entries.length) return { ok: false, error: "empty" };
-  return { ok: true, entries };
+  let notebook: ParsedNotebook | null = null;
+  if (b.notebook !== undefined) {
+    const n = parseNotebookBackup(b.notebook);
+    if (!n.ok) return n;
+    notebook = n.notebook;
+  }
+  if (!entries.length && !notebook) return { ok: false, error: "empty" };
+  return { ok: true, entries, notebook };
 }

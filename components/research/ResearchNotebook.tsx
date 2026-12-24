@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { TRACKS, TRACK_BY_ID, type Track } from "@/lib/content/research";
 import { RESOURCE_BY_ID } from "@/lib/content/resources";
@@ -8,6 +9,8 @@ import { useResearch, type NotebookEntry } from "@/store/research";
 import { useT, l } from "@/lib/i18n";
 import { Button, Note, PageHeader, Panel, SourceTag, Tabs } from "@/components/ui/primitives";
 import { useVisitLab } from "@/components/simulation/visit";
+import { ActivityNotes } from "@/components/notebook/ActivityNotes";
+import { researchActivity } from "@/lib/notebook/activities";
 
 const ACCENT: Record<Track["color"], string> = {
   cyan: "text-cyan border-cyan/40",
@@ -57,6 +60,7 @@ function Hypothesis({ track, q }: { track: Track; q: Track["questions"][number] 
           {t(l("Restore suggested hypothesis", "恢复建议的假设"))}
         </button>
       )}
+      <ActivityNotes activity={researchActivity(track, q)} className="mt-1.5" />
     </div>
   );
 }
@@ -104,7 +108,9 @@ function EntryItem({ entry }: { entry: NotebookEntry }) {
 export function ResearchNotebook() {
   const { t, lang } = useT();
   useVisitLab("research");
-  const [trackId, setTrackId] = useState<Track["id"]>("ai-sec");
+  // Links from My Notebook name the track that holds the note.
+  const wantedTrack = useSearchParams().get("track");
+  const [trackId, setTrackId] = useState<Track["id"]>(TRACKS.find((tr) => tr.id === wantedTrack)?.id ?? "ai-sec");
   const [scope, setScope] = useState<"track" | "all">("track");
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");

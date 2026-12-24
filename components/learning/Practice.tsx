@@ -6,6 +6,8 @@ import { CATEGORY_LABEL, QUESTIONS, type Category, type Question } from "@/lib/c
 import { TOPIC_BY_ID } from "@/lib/content/curriculum";
 import { useProgress } from "@/store/progress";
 import { useT, l } from "@/lib/i18n";
+import { ActivityNotes } from "@/components/notebook/ActivityNotes";
+import { practiceActivity } from "@/lib/notebook/activities";
 import { Button, PageHeader, Panel, SourceTag } from "@/components/ui/primitives";
 
 type Filter = "all" | "unanswered" | "incorrect" | "predict";
@@ -112,6 +114,7 @@ function QuestionCard({ q, index }: { q: Question; index: number }) {
             </div>
           </div>
         )}
+        <ActivityNotes activity={practiceActivity(q)} className="mt-2" />
       </div>
     </article>
   );
@@ -126,12 +129,16 @@ export function Practice() {
   const [filter, setFilter] = useState<Filter>("all");
   // Lessons link here with ?topic=<id> to show only that topic's questions.
   const router = useRouter();
-  const topicParam = useSearchParams().get("topic");
+  const searchParams = useSearchParams();
+  const topicParam = searchParams.get("topic");
+  // Links from My Notebook show the one question a note belongs to.
+  const onlyQuestion = QUESTIONS.find((q) => q.id === searchParams.get("q"))?.id ?? null;
   const topicFilter = topicParam && TOPIC_BY_ID[topicParam] ? topicParam : null;
 
   const list = useMemo(
     () =>
       QUESTIONS.map((q, i) => ({ q, i })).filter(({ q }) => {
+        if (onlyQuestion) return q.id === onlyQuestion;
         if (topicFilter && q.topic !== topicFilter) return false;
         if (category !== "all" && q.category !== category) return false;
         if (filter === "unanswered") return !practice[q.id];
@@ -139,7 +146,7 @@ export function Practice() {
         if (filter === "predict") return q.predict;
         return true;
       }),
-    [category, filter, practice, topicFilter],
+    [category, filter, practice, topicFilter, onlyQuestion],
   );
 
   const answered = Object.keys(practice).length;
@@ -197,6 +204,12 @@ export function Practice() {
               <button type="button" onClick={() => router.replace("/practice", { scroll: false })} className="inline-flex items-center gap-1.5 rounded-full border border-cyan/60 px-3 py-1 text-[12px] text-cyan hover:bg-cyan/10">
                 {t(l("Topic", "主题"))}: {t(TOPIC_BY_ID[topicFilter].title)} <span aria-hidden="true">✕</span>
                 <span className="sr-only">{t(l("(clear filter)", "（清除筛选）"))}</span>
+              </button>
+            )}
+            {onlyQuestion && (
+              <button type="button" onClick={() => router.replace("/practice", { scroll: false })} className="inline-flex items-center gap-1.5 rounded-full border border-cyan/60 px-3 py-1 text-[12px] text-cyan hover:bg-cyan/10">
+                {t(l("One question", "单个题目"))} <span aria-hidden="true">✕</span>
+                <span className="sr-only">{t(l("(show all questions)", "（显示全部题目）"))}</span>
               </button>
             )}
             <span className="ml-auto font-mono text-[12px] text-muted">{list.length} {t(l("shown", "道显示"))}</span>

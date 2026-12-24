@@ -3,6 +3,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useT, l, type L } from "@/lib/i18n";
 import { PageHeader, Tabs } from "@/components/ui/primitives";
 import { useVisitLab } from "@/components/simulation/hooks";
+import { ActivityNotes } from "@/components/notebook/ActivityNotes";
+import { LAB_ACTIVITY } from "@/lib/notebook/activities";
 import { useProgress } from "@/store/progress";
 import { ConfidentialityExp } from "./ConfidentialityExp";
 import { AuthenticationExp } from "./AuthenticationExp";
@@ -43,7 +45,8 @@ export function SecurityLab() {
           value={exp}
           onChange={(v) => router.replace(`/security-lab?exp=${v}`, { scroll: false })}
         />
-        <div className="py-6">
+        <div className="pb-6 pt-3">
+          <ActivityNotes key={exp} activity={LAB_ACTIVITY[`security-${exp}`]} className="mb-3" />
           {exp === "confidentiality" && <ConfidentialityExp />}
           {exp === "authentication" && <AuthenticationExp />}
           {exp === "firewall" && <FirewallExp />}

@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { MODULES, TOPIC_BY_ID, TOPICS, type Topic } from "@/lib/content/curriculum";
 import { QUESTIONS } from "@/lib/content/questions";
@@ -7,6 +8,10 @@ import { TOPIC_REFERENCES } from "@/lib/content/references";
 import { useProgress, type TopicStatus } from "@/store/progress";
 import { useT, l, type L } from "@/lib/i18n";
 import { Segmented, SourceTag, Button } from "@/components/ui/primitives";
+import { ActivityNotes } from "@/components/notebook/ActivityNotes";
+import { designActivity, recallActivity } from "@/lib/notebook/activities";
+import { isUsed } from "@/lib/notebook/records";
+import { useNotebook } from "@/store/notebook";
 
 const GENERAL_MISCONCEPTION = /^(Assuming|Believing|Thinking|Treating|Equating|Confusing|Expecting|Relying|Mixing up|Judging|Lumping|Using)\b/;
 
@@ -43,7 +48,15 @@ export function LessonPanel({ topic, onClose, onSelect }: { topic: Topic; onClos
   const { t } = useT();
   const status = useProgress((s) => s.topics[topic.id] ?? "new");
   const setTopic = useProgress((s) => s.setTopic);
-  const [mode, setMode] = useState<Mode>("understand");
+  // Links from My Notebook name the mode that holds the note.
+  const wantedMode = useSearchParams().get("mode");
+  const [mode, setMode] = useState<Mode>(MODES.find((m) => m.value === wantedMode)?.value ?? "understand");
+  const [journalOpen, setJournalOpen] = useState(false);
+  const design = designActivity(topic);
+  const hasDesign = useNotebook((s) => {
+    const r = s.records[design.id];
+    return !!r && !r.deletedAt && isUsed(r);
+  });
   const [prediction, setPrediction] = useState("");
   const [revealed, setRevealed] = useState(false);
   const mod = MODULES.find((m) => m.id === topic.module)!;
@@ -104,6 +117,7 @@ export function LessonPanel({ topic, onClose, onSelect }: { topic: Topic; onClos
           </div>
         </div>
       )}
+      <ActivityNotes activity={recallActivity(topic)} className="mt-1.5" />
     </Step>
   );
 
@@ -131,11 +145,17 @@ export function LessonPanel({ topic, onClose, onSelect }: { topic: Topic; onClos
         </div>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
           <Segmented size="sm" value={status} onChange={(v) => setTopic(topic.id, v)} options={statusOptions} ariaLabel="Progress" />
-          <SourceTag kind="derived" />
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={() => { setJournalOpen(true); setMode("design"); }} className="inline-flex items-center gap-1.5 rounded-md px-1.5 py-0.5 text-[12px] text-muted hover:text-fg">
+              {t(l("My design", "我的设计"))}
+              {hasDesign && <span className="h-1.5 w-1.5 rounded-full bg-cyan" role="img" aria-label={t(l("has notes", "已有笔记"))} />}
+            </button>
+            <SourceTag kind="derived" />
+          </div>
         </div>
       </div>
       <div className="border-b border-line px-4 py-2.5">
-        <Segmented value={mode} onChange={setMode} options={MODES} ariaLabel="Learning mode" />
+        <Segmented value={mode} onChange={(m) => { setJournalOpen(false); setMode(m); }} options={MODES} ariaLabel="Learning mode" />
       </div>
       <div className="p-4">
         {mode === "understand" && (
@@ -193,6 +213,7 @@ export function LessonPanel({ topic, onClose, onSelect }: { topic: Topic; onClos
             <Step n={8} title={l("Design challenge", "设计挑战")} tag={<SourceTag kind="open" />}>
               {t(L.design)}
             </Step>
+            <ActivityNotes key={`design-${journalOpen}`} activity={design} variant="journal" defaultOpen={journalOpen} />
           </>
         )}
         {(mode === "understand" || mode === "predict") && topicQuestions.length > 0 && (

@@ -5,8 +5,11 @@ import { MODULES, TOPICS } from "@/lib/content/curriculum";
 import { MISSIONS, missionKey } from "@/lib/content/missions";
 import { GUIDED_PATH } from "@/lib/content/path";
 import { QUESTIONS } from "@/lib/content/questions";
-import { buildBackup, parseBackup } from "@/lib/progress/backup";
-import { download, toJson } from "@/lib/research/export";
+import { parseBackup } from "@/lib/progress/backup";
+import { RESTORE_ERRORS } from "@/components/notebook/BackupPanel";
+import { downloadBackup } from "@/components/notebook/exportNotes";
+import { isUsed } from "@/lib/notebook/records";
+import { useNotebook } from "@/store/notebook";
 import { useProgress } from "@/store/progress";
 import { useResearch } from "@/store/research";
 import { useT, l, type L } from "@/lib/i18n";
@@ -37,12 +40,6 @@ const EXPERIMENTS: { id: string; label: L }[] = [
   { id: "anomaly", label: l("Anomaly detection", "异常检测") },
 ];
 
-const IMPORT_ERRORS: Record<string, L> = {
-  "not-json": l("That file is not valid JSON.", "该文件不是有效的 JSON。"),
-  "not-backup": l("That file is not a backup from this site.", "该文件不是本网站的备份。"),
-  empty: l("The backup contains no data for this site.", "该备份不包含本网站的数据。"),
-};
-
 function Check({ done, children }: { done: boolean; children: React.ReactNode }) {
   return (
     <li className="flex items-center gap-2 text-[13px]">
@@ -62,6 +59,7 @@ export function ProgressPage() {
   const resetProgress = useProgress((s) => s.resetAll);
   const notebookEntries = useResearch((s) => s.entries.length);
   const savedResults = useResearch((s) => s.results.length);
+  const noteCount = useNotebook((s) => Object.values(s.records).filter((r) => !r.deletedAt && isUsed(r)).length);
   const fileRef = useRef<HTMLInputElement | null>(null);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -72,18 +70,26 @@ export function ProgressPage() {
   const missionsDone = MISSIONS.filter((m) => experiments[missionKey(m.id)]).length;
   const pathDone = GUIDED_PATH.filter((s) => s.done({ topics, labs, experiments, practice })).length;
 
-  const exportBackup = () => {
-    const backup = buildBackup((k) => window.localStorage.getItem(k));
-    download(`invisible-internet-progress-${backup.exportedAt.slice(0, 10)}.json`, toJson(backup), "application/json");
-    setMessage({ ok: true, text: t(l("Backup downloaded. Keep the file to restore your progress later or on another browser.", "备份已下载。保留该文件，以后或在其他浏览器中可以恢复进度。")) });
+  const exportBackup = async () => {
+    const { notes } = await downloadBackup(false);
+    if (!notes) setMessage({ ok: false, text: t(l("Backup downloaded, but My Notebook could not be read, so its notes are not in the file.", "备份已下载，但无法读取“我的笔记本”，文件中不包含其中的笔记。")) });
+    else setMessage({ ok: true, text: t(l("Backup downloaded. Keep the file to restore your progress later or on another browser.", "备份已下载。保留该文件，以后或在其他浏览器中可以恢复进度。")) });
   };
 
   const importBackup = async (file: File) => {
     const result = parseBackup(await file.text());
     if (!result.ok) {
-      const known = IMPORT_ERRORS[result.error];
+      const known = RESTORE_ERRORS[result.error];
       setMessage({ ok: false, text: known ? t(known) : t(l(`The backup has an unreadable section (${result.error.replace("bad-entry:", "")}).`, `备份中有无法读取的部分（${result.error.replace("bad-entry:", "")}）。`)) });
       return;
+    }
+    if (result.notebook) {
+      try {
+        await useNotebook.getState().restoreBackup(result.notebook);
+      } catch {
+        setMessage({ ok: false, text: t(l("The notes in this backup could not be saved, so nothing was restored.", "无法保存该备份中的笔记，未恢复任何内容。")) });
+        return;
+      }
     }
     for (const [key, value] of result.entries) window.localStorage.setItem(key, value);
     // Reload so every store rehydrates from the restored data.
@@ -166,10 +172,10 @@ export function ProgressPage() {
         <div className="space-y-5 lg:sticky lg:top-20 lg:self-start">
           <Panel title={l("Backup and restore", "备份与恢复")}>
             <p className="text-[13px] leading-relaxed text-muted">
-              {t(l(`The backup includes lesson progress, answers and the error log (${errorLog.length} entries), your notebook (${notebookEntries} entries, ${savedResults} saved results), your Playground network and settings.`, `备份包括课程进度、作答记录与错题本（${errorLog.length} 条）、研究笔记（${notebookEntries} 条笔记，${savedResults} 条保存的结果）、实验场网络和设置。`))}
+              {t(l(`The backup includes lesson progress, answers and the error log (${errorLog.length} entries), your research page (${notebookEntries} entries, ${savedResults} saved results), My Notebook (${noteCount} notes, with their history and images), your Playground network and settings.`, `备份包括课程进度、作答记录与错题本（${errorLog.length} 条）、研究页面（${notebookEntries} 条笔记，${savedResults} 条保存的结果）、“我的笔记本”（${noteCount} 条笔记及其历史与图片）、实验场网络和设置。`))}
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
-              <Button variant="primary" onClick={exportBackup}>{t(l("Download backup", "下载备份"))}</Button>
+              <Button variant="primary" onClick={() => void exportBackup()}>{t(l("Download backup", "下载备份"))}</Button>
               <Button onClick={() => fileRef.current?.click()}>{t(l("Restore from file…", "从文件恢复…"))}</Button>
               <input
                 ref={fileRef}
@@ -188,10 +194,10 @@ export function ProgressPage() {
             {message && (
               <p aria-live="polite" className={`mt-3 border-l-2 pl-2.5 text-[12.5px] leading-relaxed ${message.ok ? "border-teal/60 text-teal" : "border-red/60 text-red"}`}>{message.text}</p>
             )}
-            <p className="mt-3 text-[11.5px] text-faint">{t(l("Restoring replaces the data in this browser with the file's contents.", "恢复会用文件内容替换本浏览器中的数据。"))}</p>
+            <p className="mt-3 text-[11.5px] text-faint">{t(l("Restoring replaces your progress, research page and settings with the file's contents. Notes in My Notebook are merged, never replaced.", "恢复会用文件内容替换你的进度、研究页面和设置。“我的笔记本”中的笔记只会合并，不会被替换。"))}</p>
           </Panel>
           <Panel title={l("Start over", "重新开始")}>
-            <p className="text-[13px] leading-relaxed text-muted">{t(l("Clears lessons, lab visits, missions, experiments, answers and the error log. Your notebook and Playground network are kept.", "清除课程、实验访问记录、任务、安全实验、作答记录和错题本。研究笔记和实验场网络会保留。"))}</p>
+            <p className="text-[13px] leading-relaxed text-muted">{t(l("Clears lessons, lab visits, missions, experiments, answers and the error log. Your notes, research page and Playground network are kept.", "清除课程、实验访问记录、任务、安全实验、作答记录和错题本。你的笔记、研究页面和实验场网络会保留。"))}</p>
             {confirmReset ? (
               <div className="mt-3 flex flex-wrap gap-2">
                 <Button variant="danger" onClick={() => { resetProgress(); setConfirmReset(false); setMessage({ ok: true, text: t(l("Progress cleared.", "进度已清除。")) }); }}>{t(l("Yes, clear my progress", "是的，清除进度"))}</Button>

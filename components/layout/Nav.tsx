@@ -48,6 +48,16 @@ export function Nav() {
           })}
         </nav>
         <div className="ml-auto flex items-center gap-1.5 lg:ml-0">
+          <Link
+            href="/notebook"
+            onClick={() => setOpen(false)}
+            aria-label={t(l("My Notebook", "我的笔记本"))}
+            title={t(l("My Notebook", "我的笔记本"))}
+            aria-current={pathname === "/notebook" ? "page" : undefined}
+            className={`rounded-md border p-1.5 hover:border-line-strong hover:text-fg ${pathname === "/notebook" ? "border-line-strong bg-panel-2 text-fg" : "border-line text-muted"}`}
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 3.5h11.5v17H7a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2ZM9 3.5v17M12.5 8h3M12.5 11.5h3M3.5 8H6M3.5 12H6M3.5 16H6" /></svg>
+          </Link>
           <button
             type="button"
             onClick={() => setLang(lang === "en" ? "zh" : "en")}
@@ -82,7 +92,7 @@ export function Nav() {
       {open && (
         <nav className="border-t border-line px-5 py-3 lg:hidden" aria-label="Mobile">
           <div className="grid grid-cols-2 gap-1">
-            {[{ href: "/", label: l("Living Internet", "活的互联网") }, ...NAV_ITEMS, { href: "/resources", label: l("Resources", "学习资源") }].map((item) => (
+            {[{ href: "/", label: l("Living Internet", "活的互联网") }, ...NAV_ITEMS, { href: "/notebook", label: l("My Notebook", "我的笔记本") }, { href: "/resources", label: l("Resources", "学习资源") }].map((item) => (
               <Link key={item.href} href={item.href} onClick={() => setOpen(false)} className={`rounded-md px-2.5 py-2 text-sm ${pathname === item.href ? "bg-panel-2 text-fg" : "text-muted"}`}>
                 {t(item.label)}
               </Link>

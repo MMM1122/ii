@@ -3,6 +3,8 @@ import { useMemo, useRef, useState } from "react";
 import { LANES, STAGES, type JourneyMessage, type JourneyStage, type Lane } from "@/lib/content/journey";
 import { CHECKPOINTS } from "@/lib/content/journeyCheckpoints";
 import { useT, l, type L } from "@/lib/i18n";
+import { ActivityNotes } from "@/components/notebook/ActivityNotes";
+import { LAB_ACTIVITY } from "@/lib/notebook/activities";
 import { Button, Note, PageHeader, Panel, SourceTag, Toggle } from "@/components/ui/primitives";
 import { useAnimationFrame, useVisitLab } from "@/components/simulation/hooks";
 
@@ -126,6 +128,7 @@ export function PacketJourney() {
         )}
       />
       <div className="mx-auto max-w-[1440px] px-5 py-6">
+        <ActivityNotes activity={LAB_ACTIVITY.journey} className="mb-3" />
         {/* Timeline */}
         <div className="rounded-xl border border-line bg-panel p-4">
           <ol className="grid grid-cols-7 gap-1">

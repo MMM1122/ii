@@ -4,6 +4,7 @@ import { useProgress } from "@/store/progress";
 import { DIJKSTRA_PREDICT_KEY } from "@/lib/content/path";
 import { dijkstra, reconstructPath } from "@/lib/algorithms/dijkstra";
 import { useT, l } from "@/lib/i18n";
+import { useProvideRun } from "@/store/runSource";
 import { Button, Note, NumberInput, Panel, Segmented, SourceTag } from "@/components/ui/primitives";
 
 interface GNode { id: string; x: number; y: number }
@@ -88,6 +89,13 @@ export function DijkstraLab() {
 
   const path = cur ? reconstructPath(cur.prev, source, target, cur.dist) : null;
   const finalPath = done ? reconstructPath(result.prev, source, target, result.dist) : null;
+  useProvideRun(() => ({
+    source: "routing-lab",
+    label: finalPath?.reachable ? `${finalPath.path.join(" → ")} (cost ${finalPath.cost})` : `${source} → ${target}`,
+    params: { source, target, nodes: nodes.length, edges: edges.map((e) => `${e.a}-${e.b}:${e.w}`).join(" ") },
+    metrics: { step, settled: cur?.visited.length ?? 0, result: finalPath ? (finalPath.reachable ? "reached" : "unreachable") : "in progress", ...(finalPath?.reachable ? { cost: finalPath.cost } : {}) },
+  }));
+
   const pathEdges = new Set<string>();
   const p = finalPath ?? (path && cur.visited.includes(target) ? path : null);
   if (p?.reachable) for (let i = 0; i < p.path.length - 1; i++) pathEdges.add([p.path[i], p.path[i + 1]].sort().join("|"));

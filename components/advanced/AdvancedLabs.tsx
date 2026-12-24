@@ -3,6 +3,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useT, l, type L } from "@/lib/i18n";
 import { PageHeader, Tabs } from "@/components/ui/primitives";
 import { useVisitLab } from "@/components/simulation/hooks";
+import { ActivityNotes } from "@/components/notebook/ActivityNotes";
+import { LAB_ACTIVITY } from "@/lib/notebook/activities";
 import { CaptureViewer } from "./CaptureViewer";
 import { CryptoLab } from "./CryptoLab";
 import { PrivacyLab } from "./PrivacyLab";
@@ -37,7 +39,8 @@ export function AdvancedLabs() {
       />
       <div className="mx-auto max-w-[1440px] px-5">
         <Tabs tabs={LABS} value={lab} onChange={(v) => router.replace(`/advanced?lab=${v}`, { scroll: false })} />
-        <div className="py-6">
+        <div className="pb-6 pt-3">
+          <ActivityNotes key={lab} activity={LAB_ACTIVITY[`advanced-${lab}`]} className="mb-3" />
           {lab === "capture" && <CaptureViewer />}
           {lab === "crypto" && <CryptoLab />}
           {lab === "privacy" && <PrivacyLab />}
