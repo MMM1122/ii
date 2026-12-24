@@ -1,7 +1,10 @@
 "use client";
 import { useMemo, useRef, useState } from "react";
 import { LANES, STAGES, type JourneyMessage, type JourneyStage, type Lane } from "@/lib/content/journey";
+import { CHECKPOINTS } from "@/lib/content/journeyCheckpoints";
 import { useT, l, type L } from "@/lib/i18n";
+import { ActivityNotes } from "@/components/notebook/ActivityNotes";
+import { LAB_ACTIVITY } from "@/lib/notebook/activities";
 import { Button, Note, PageHeader, Panel, SourceTag, Toggle } from "@/components/ui/primitives";
 import { useAnimationFrame, useVisitLab } from "@/components/simulation/hooks";
 
@@ -34,6 +37,10 @@ export function PacketJourney() {
   const [dnsCached, setDnsCached] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const hold = useRef(0);
+  // Predict mode: before each stage is revealed, the learner predicts what happens next.
+  const [predict, setPredict] = useState(false);
+  const [pending, setPending] = useState<number | null>(null);
+  const [answers, setAnswers] = useState<Record<string, number>>({});
 
   const rows = useMemo(() => {
     const out: Row[] = [];
@@ -82,8 +89,14 @@ export function PacketJourney() {
 
   const next = () => {
     if (!stageDone) setProgress(currentUnits);
+    else if (predict && stage + 1 < STAGES.length && CHECKPOINTS[STAGES[stage + 1].id] && answers[STAGES[stage + 1].id] === undefined) setPending(stage + 1);
     else go(stage + 1);
   };
+  const checkpointId = pending !== null ? STAGES[pending].id : null;
+  const checkpoint = checkpointId ? CHECKPOINTS[checkpointId] : null;
+  const chosen = checkpointId ? answers[checkpointId] : undefined;
+  const answeredIds = Object.keys(answers);
+  const correctCount = answeredIds.filter((id) => answers[id] === CHECKPOINTS[id]?.answer).length;
   const prev = () => {
     if (progress > 0 && !stageDone) setProgress(0);
     go(stage - 1);
@@ -92,6 +105,8 @@ export function PacketJourney() {
   };
   const reset = () => {
     setAutoplay(false);
+    setPending(null);
+    setAnswers({});
     go(0);
   };
 
@@ -113,6 +128,7 @@ export function PacketJourney() {
         )}
       />
       <div className="mx-auto max-w-[1440px] px-5 py-6">
+        <ActivityNotes activity={LAB_ACTIVITY.journey} className="mb-3" />
         {/* Timeline */}
         <div className="rounded-xl border border-line bg-panel p-4">
           <ol className="grid grid-cols-7 gap-1">
@@ -139,7 +155,7 @@ export function PacketJourney() {
             <Button variant="primary" onClick={next} disabled={stage === STAGES.length - 1 && stageDone}>
               {t(l("Next step", "下一步"))} →
             </Button>
-            <Button onClick={() => { setAutoplay((a) => !a); setAnimating(true); }}>{autoplay ? t(l("Pause", "暂停")) : t(l("Auto play", "自动播放"))}</Button>
+            <Button onClick={() => { setAutoplay((a) => !a); setAnimating(true); }} disabled={predict}>{autoplay ? t(l("Pause", "暂停")) : t(l("Auto play", "自动播放"))}</Button>
             <Button onClick={reset}>{t(l("Reset", "重置"))}</Button>
             <div className="ml-2 flex items-center gap-1">
               <span className="text-[11px] text-faint">{t(l("Speed", "速度"))}</span>
@@ -149,16 +165,55 @@ export function PacketJourney() {
                 </button>
               ))}
             </div>
-            <div className="ml-auto">
+            <div className="ml-auto flex flex-wrap items-center gap-4">
+              <Toggle checked={predict} onChange={(v) => { setPredict(v); setAutoplay(false); setPending(null); setAnswers({}); }} label={l("Predict each step", "逐步预测")} />
               <Toggle checked={dnsCached} onChange={(v) => { setDnsCached(v); go(stage); }} label={l("DNS answer already cached", "DNS 结果已缓存")} />
             </div>
           </div>
+          {predict && (
+            <div className="mt-3 border-t border-line pt-3" aria-live="polite">
+              {checkpoint && pending !== null ? (
+                <div>
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <p className="text-[11px] uppercase tracking-wider text-amber">{t(l(`Predict before step ${pending + 1}`, `第 ${pending + 1} 步之前先预测`))}</p>
+                    <SourceTag kind="generated" />
+                  </div>
+                  <p className="mt-1 text-[14px] text-fg">{t(checkpoint.question)}</p>
+                  <div className="mt-2 grid gap-1.5 md:grid-cols-2">
+                    {checkpoint.options.map((o, i) => {
+                      const isAnswer = i === checkpoint.answer;
+                      const tone = chosen === undefined ? "border-line text-fg hover:border-cyan" : isAnswer ? "border-teal/60 bg-teal/5 text-fg" : chosen === i ? "border-red/60 text-muted" : "border-line text-faint";
+                      return (
+                        <button key={i} type="button" disabled={chosen !== undefined} onClick={() => setAnswers((a) => ({ ...a, [checkpointId!]: i }))} className={`rounded-md border px-3 py-2 text-left text-[13px] ${tone}`}>
+                          {t(o)}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {chosen !== undefined && (
+                    <div className="mt-2 flex flex-wrap items-start justify-between gap-3">
+                      <p className={`max-w-3xl border-l-2 pl-2.5 text-[13px] leading-relaxed ${chosen === checkpoint.answer ? "border-teal/60 text-teal" : "border-amber/60 text-muted"}`}>
+                        {chosen === checkpoint.answer ? t(l("Correct. ", "正确。")) : t(l("Not quite. ", "不完全对。"))}
+                        {t(checkpoint.explain)}
+                      </p>
+                      <Button variant="primary" onClick={() => { const n = pending; setPending(null); go(n); }}>{t(l("Show the step", "查看这一步"))} →</Button>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <p className="text-[12.5px] text-muted">
+                  {t(l("Press Next step: before each stage is shown, you will predict what has to happen.", "点击下一步：每个阶段显示之前，你需要先预测接下来必须发生什么。"))}
+                  {answeredIds.length > 0 && <span className="ml-2 font-mono text-fg">{t(l("Predictions", "预测"))}: {correctCount}/{answeredIds.length}</span>}
+                </p>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
           {/* Sequence diagram */}
-          <div className="overflow-x-auto rounded-xl border border-line bg-panel/50 grid-paper">
-            <svg viewBox={`0 0 900 ${height}`} className="min-w-[680px]" style={{ width: "100%", height: "auto" }} role="img" aria-label="Sequence diagram">
+          <div className="overflow-x-auto rounded-xl border border-line bg-panel/50 grid-paper" role="region" aria-label={t(l("Sequence diagram", "时序图"))} tabIndex={0}>
+            <svg viewBox={`0 0 900 ${height}`} className="min-w-[680px]" style={{ width: "100%", height: "auto" }} role="group" aria-label={t(l("Sequence diagram", "时序图"))}>
               <defs>
                 <marker id="jarrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
                   <path d="M0 0 8 4 0 8z" fill="var(--muted)" />
@@ -203,7 +258,7 @@ export function PacketJourney() {
                 const isSel = selected?.id === m.id;
                 const color = m.encrypted ? "var(--violet)" : m.protocol.startsWith("DNS") ? "var(--amber)" : "var(--cyan)";
                 return (
-                  <g key={m.id} className="cursor-pointer" onClick={() => setSelectedId(m.id)} opacity={current ? 1 : 0.6}>
+                  <g key={m.id} className="cursor-pointer" role="button" tabIndex={0} aria-label={m.label} aria-pressed={isSel} onClick={() => setSelectedId(m.id)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSelectedId(m.id); } }} opacity={current ? 1 : 0.6}>
                     <line x1={x1} x2={x2} y1={y} y2={y} stroke="transparent" strokeWidth={18} />
                     <line x1={x1} x2={xe} y1={y} y2={y} stroke={isSel ? color : "var(--muted)"} strokeWidth={isSel ? 1.8 : 1.2} markerEnd={frac >= 1 ? "url(#jarrow)" : undefined} />
                     {frac < 1 && <circle cx={xe} cy={y} r={5} fill={color} />}

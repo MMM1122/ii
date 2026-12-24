@@ -15,7 +15,10 @@ export function Footer() {
             ),
           )}
         </p>
-        <div className="flex gap-4">
+        <div className="flex flex-wrap gap-x-4 gap-y-1">
+          <Link href="/notebook" className="hover:text-fg">{t(l("My Notebook", "我的笔记本"))}</Link>
+          <Link href="/progress" className="hover:text-fg">{t(l("Your progress", "你的进度"))}</Link>
+          <Link href="/glossary" className="hover:text-fg">{t(l("Glossary", "术语表"))}</Link>
           <Link href="/resources" className="hover:text-fg">{t(l("Resources", "学习资源"))}</Link>
           <Link href="/learn" className="hover:text-fg">{t(l("Roadmap", "学习路线"))}</Link>
           <span className="font-mono">{t(l("Educational MVP", "教学版 MVP"))}</span>

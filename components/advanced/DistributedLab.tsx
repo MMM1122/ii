@@ -5,6 +5,7 @@ import { useT, l, type L } from "@/lib/i18n";
 import { Button, Note, NumberInput, Panel, Slider, Stat, pct } from "@/components/ui/primitives";
 import { SimControls } from "@/components/simulation/SimControls";
 import { useAnimationFrame } from "@/components/simulation/hooks";
+import { useProvideRun } from "@/store/runSource";
 
 const BASE = 250; // simulated ms per real second at 1×
 const W = 520, H = 400, CX = 260, CY = 200, R = 140;
@@ -57,6 +58,16 @@ export function DistributedLab() {
       bump();
     }
   }, running);
+
+  useProvideRun(() => {
+    const now = sim.leader();
+    return {
+      source: "raft-lab",
+      label: `${sim.config.n} servers, loss ${pct(loss, 0)}, seed ${seed}`,
+      params: { servers: sim.config.n, loss, seed, partitioned: !!sim.partition, crashed: sim.nodes.filter((x) => !x.alive).length },
+      metrics: { timeMs: Math.round(sim.time), term: Math.max(...sim.nodes.map((x) => x.term)), leader: now ? `S${now.id + 1}` : "none", committed: Math.max(...sim.nodes.map((x) => x.commitIndex)), accepted: stats.ok, rejected: stats.rejected },
+    };
+  });
 
   const n = sim.config.n;
   const leader = sim.leader();

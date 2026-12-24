@@ -18,6 +18,10 @@ import { NetEdgeView, type NetFlowEdge } from "./NetEdgeView";
 import { PacketLayer } from "./PacketLayer";
 import { Inspector } from "./Inspector";
 import { EventLog } from "./EventLog";
+import { Missions } from "./Missions";
+import { ActivityNotes } from "@/components/notebook/ActivityNotes";
+import { LAB_ACTIVITY } from "@/lib/notebook/activities";
+import { useProvideRun } from "@/store/runSource";
 import type { Protocol } from "@/lib/security/firewall";
 
 const nodeTypes = { net: NetNodeView };
@@ -197,6 +201,16 @@ function PlaygroundInner() {
     bump();
   };
 
+  useProvideRun(() => {
+    const name = (id: string | null) => topology.nodes.find((x) => x.id === id)?.name ?? "none";
+    return {
+      source: "playground",
+      label: `${scenario ? scenario.name.en : "Custom network"}: ${name(source)} → ${name(destination)}`,
+      params: { scenario: store.scenarioId, nodes: topology.nodes.length, links: topology.links.length, linksDown: topology.links.filter((x) => !x.up).length, protocol, ...(protocol === "ICMP" ? {} : { port }), seed, flow: flowOn ? `${flowRate}/s` : "off" },
+      metrics: { timeMs: Number(sim.time.toFixed(1)), generated: sim.totals.generated, delivered: sim.totals.delivered, dropped: sim.totals.dropped, avgDelayMs: Number.isFinite(sim.averageDelay()) ? Number(sim.averageDelay().toFixed(1)) : "n/a", route: route?.reachable ? route.path.map(name).join(" → ") : "none" },
+    };
+  });
+
   const nodeOptions = topology.nodes.map((n) => ({ id: n.id, name: n.name }));
   const lossRate = sim.totals.generated ? sim.totals.dropped / sim.totals.generated : 0;
 
@@ -235,6 +249,7 @@ function PlaygroundInner() {
           </p>
         )}
 
+        <ActivityNotes activity={LAB_ACTIVITY.playground} className="mb-2" />
         <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_340px]">
           <div className="flex min-w-0 flex-col gap-3">
             {/* Canvas */}
@@ -371,6 +386,7 @@ function PlaygroundInner() {
 
           {/* Right column */}
           <div className="flex min-w-0 flex-col gap-3">
+            <Missions />
             <Inspector selection={selection} onClear={() => setSelection(null)} />
             <EventLog />
           </div>

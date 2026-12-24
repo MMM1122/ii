@@ -3,6 +3,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useT, l } from "@/lib/i18n";
 import { PageHeader, Tabs } from "@/components/ui/primitives";
 import { useVisitLab } from "@/components/simulation/hooks";
+import { ActivityNotes } from "@/components/notebook/ActivityNotes";
+import { LAB_ACTIVITY } from "@/lib/notebook/activities";
 import { DijkstraLab } from "./DijkstraLab";
 import { CongestionLab } from "./CongestionLab";
 import { LossLab } from "./LossLab";
@@ -37,7 +39,8 @@ export function MathLab() {
       />
       <div className="mx-auto max-w-[1440px] px-5">
         <Tabs tabs={LABS} value={lab} onChange={(v) => router.replace(`/math-lab?lab=${v}`, { scroll: false })} />
-        <div className="py-6">
+        <div className="pb-6 pt-3">
+          <ActivityNotes key={lab} activity={LAB_ACTIVITY[`math-${lab}`]} className="mb-3" />
           {lab === "routing" && <DijkstraLab />}
           {lab === "congestion" && <CongestionLab />}
           {lab === "loss" && <LossLab />}

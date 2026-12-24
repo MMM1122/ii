@@ -4,6 +4,7 @@ import { useSettings } from "@/store/settings";
 import { useProgress } from "@/store/progress";
 import { useResearch } from "@/store/research";
 import { usePlayground } from "@/store/playground";
+import { useNotebook } from "@/store/notebook";
 
 /** Rehydrates persisted stores after mount (avoids SSR mismatches) and syncs <html> attributes. */
 export function Providers({ children }: { children: React.ReactNode }) {
@@ -15,6 +16,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
     useProgress.persist.rehydrate();
     useResearch.persist.rehydrate();
     usePlayground.persist.rehydrate();
+    void useNotebook.getState().init();
   }, []);
 
   useEffect(() => {

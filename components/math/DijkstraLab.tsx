@@ -1,7 +1,10 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useProgress } from "@/store/progress";
+import { DIJKSTRA_PREDICT_KEY } from "@/lib/content/path";
 import { dijkstra, reconstructPath } from "@/lib/algorithms/dijkstra";
 import { useT, l } from "@/lib/i18n";
+import { useProvideRun } from "@/store/runSource";
 import { Button, Note, NumberInput, Panel, Segmented, SourceTag } from "@/components/ui/primitives";
 
 interface GNode { id: string; x: number; y: number }
@@ -40,6 +43,10 @@ export function DijkstraLab() {
   const [selEdge, setSelEdge] = useState<string | null>(null);
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
+  // Predict mode: the learner names the next node to settle before it is revealed.
+  const [predict, setPredict] = useState(false);
+  const [score, setScore] = useState({ right: 0, wrong: 0 });
+  const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
   const dragging = useRef<string | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
 
@@ -50,6 +57,12 @@ export function DijkstraLab() {
   const steps = result.steps;
   const cur = steps[Math.min(step, steps.length - 1)];
   const done = step >= steps.length - 1;
+  const nextNode = !done ? steps[step + 1].current : null;
+  const completeExperiment = useProgress((s) => s.completeExperiment);
+  const predictFinished = predict && done && score.right > 0;
+  useEffect(() => {
+    if (predictFinished) completeExperiment(DIJKSTRA_PREDICT_KEY);
+  }, [predictFinished, completeExperiment]);
 
   // Any graph edit restarts the trace.
   const [traced, setTraced] = useState({ n: nodes.length, edges, source });
@@ -57,6 +70,7 @@ export function DijkstraLab() {
     setTraced({ n: nodes.length, edges, source });
     setStep(0);
     setPlaying(false);
+    setFeedback(null);
   }
 
   useEffect(() => {
@@ -75,6 +89,13 @@ export function DijkstraLab() {
 
   const path = cur ? reconstructPath(cur.prev, source, target, cur.dist) : null;
   const finalPath = done ? reconstructPath(result.prev, source, target, result.dist) : null;
+  useProvideRun(() => ({
+    source: "routing-lab",
+    label: finalPath?.reachable ? `${finalPath.path.join(" → ")} (cost ${finalPath.cost})` : `${source} → ${target}`,
+    params: { source, target, nodes: nodes.length, edges: edges.map((e) => `${e.a}-${e.b}:${e.w}`).join(" ") },
+    metrics: { step, settled: cur?.visited.length ?? 0, result: finalPath ? (finalPath.reachable ? "reached" : "unreachable") : "in progress", ...(finalPath?.reachable ? { cost: finalPath.cost } : {}) },
+  }));
+
   const pathEdges = new Set<string>();
   const p = finalPath ?? (path && cur.visited.includes(target) ? path : null);
   if (p?.reachable) for (let i = 0; i < p.path.length - 1; i++) pathEdges.add([p.path[i], p.path[i + 1]].sort().join("|"));
@@ -104,7 +125,32 @@ export function DijkstraLab() {
     setSelEdge(null);
   };
 
+  const guess = (id: string) => {
+    if (done || !nextNode) return;
+    const fmt = (d: number) => (Number.isFinite(d) ? String(d) : "∞");
+    // Distances the learner should have worked out: the ones after the current step's relaxations.
+    const d = cur.dist;
+    if (id === nextNode) {
+      setScore((sc) => ({ ...sc, right: sc.right + 1 }));
+      setFeedback({ ok: true, text: t(l(`Correct: ${id} has the smallest tentative distance (${fmt(d[id])}) on the frontier, so it is settled next.`, `正确：${id} 在边界中暂定距离最小（${fmt(d[id])}），因此下一个被确定。`)) });
+      setStep((st) => st + 1);
+    } else if (cur.visited.includes(id)) {
+      setScore((sc) => ({ ...sc, wrong: sc.wrong + 1 }));
+      setFeedback({ ok: false, text: t(l(`${id} is already settled; its distance is final. Pick from the frontier (amber).`, `${id} 已被确定，距离已是最终值。请从边界（琥珀色）中选择。`)) });
+    } else if (!cur.frontier.includes(id)) {
+      setScore((sc) => ({ ...sc, wrong: sc.wrong + 1 }));
+      setFeedback({ ok: false, text: t(l(`${id} is not on the frontier yet: no settled node has an edge to it, so its distance is still ∞.`, `${id} 还不在边界中：没有已确定的节点与它相连，其距离仍为 ∞。`)) });
+    } else {
+      setScore((sc) => ({ ...sc, wrong: sc.wrong + 1 }));
+      setFeedback({ ok: false, text: t(l(`Not quite. ${id}'s tentative distance is ${fmt(d[id])}, but another frontier node is closer to ${source}. Dijkstra always settles the smallest tentative distance, not the nearest neighbour.`, `不完全对。${id} 的暂定距离是 ${fmt(d[id])}，但边界中还有离 ${source} 更近的节点。Dijkstra 总是确定暂定距离最小的节点，而不是最近的邻居。`)) });
+    }
+  };
+
   const onNodeClick = (id: string) => {
+    if (predict && mode === "select") {
+      guess(id);
+      return;
+    }
     if (mode === "add-edge") {
       if (!pending) setPending(id);
       else {
@@ -131,6 +177,8 @@ export function DijkstraLab() {
   const pos = (id: string) => nodes.find((n) => n.id === id)!;
   const stateOf = (id: string) => (cur?.current === id ? "current" : cur?.visited.includes(id) ? "visited" : cur?.frontier.includes(id) ? "frontier" : "unvisited");
   const fmtD = (d: number) => (Number.isFinite(d) ? String(d) : "∞");
+  // In predict mode, tentative distances stay hidden until a node is settled.
+  const showDist = (id: string) => !predict || done || cur.visited.includes(id) || id === source;
   const se = edges.find((e) => e.id === selEdge);
 
   return (
@@ -225,8 +273,8 @@ export function DijkstraLab() {
                     {st === "current" && <circle cx={n.x} cy={n.y} r={27} fill="none" stroke="var(--cyan)" strokeOpacity={0.35} strokeWidth={6} />}
                     <circle cx={n.x} cy={n.y} r={20} fill="var(--panel)" stroke={pending === n.id ? "var(--violet)" : stroke} strokeWidth={st === "unvisited" ? 1.4 : 2.2} />
                     <text x={n.x} y={n.y + 4.5} textAnchor="middle" fontSize="14" fontWeight={600} fill="var(--fg)">{n.id}</text>
-                    <text x={n.x} y={n.y - 27} textAnchor="middle" fontSize="11" fill={Number.isFinite(d) ? "var(--cyan)" : "var(--faint)"} fontFamily="var(--font-mono)">
-                      {fmtD(d)}
+                    <text x={n.x} y={n.y - 27} textAnchor="middle" fontSize="11" fill={Number.isFinite(d) && showDist(n.id) ? "var(--cyan)" : "var(--faint)"} fontFamily="var(--font-mono)">
+                      {showDist(n.id) ? fmtD(d) : "?"}
                     </text>
                     {(n.id === source || n.id === target) && (
                       <text x={n.x} y={n.y + 36} textAnchor="middle" fontSize="9.5" fill={n.id === source ? "var(--cyan)" : "var(--violet)"} fontFamily="var(--font-mono)">
@@ -239,10 +287,20 @@ export function DijkstraLab() {
             </svg>
           </div>
           <div className="flex flex-wrap items-center gap-2 border-t border-line px-4 py-2.5">
+            <Segmented
+              size="sm"
+              value={predict ? "predict" : "watch"}
+              onChange={(v) => { setPredict(v === "predict"); setPlaying(false); setFeedback(null); setScore({ right: 0, wrong: 0 }); if (v === "predict") { setStep(0); setMode("select"); } }}
+              options={[
+                { value: "watch", label: l("Watch", "观看") },
+                { value: "predict", label: l("Predict", "预测") },
+              ]}
+              ariaLabel={t(l("Lab mode", "实验模式"))}
+            />
             <Button onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0}>← {t(l("Back", "后退"))}</Button>
-            <Button variant="primary" onClick={() => setStep((s) => Math.min(steps.length - 1, s + 1))} disabled={done}>{t(l("Step", "单步"))} →</Button>
-            <Button onClick={() => setPlaying((p) => !p)} disabled={done && !playing}>{playing ? t(l("Pause", "暂停")) : t(l("Auto run", "自动运行"))}</Button>
-            <Button onClick={() => setStep(steps.length - 1)}>{t(l("Run to end", "运行到结束"))}</Button>
+            <Button variant={predict ? "subtle" : "primary"} onClick={() => { setStep((s) => Math.min(steps.length - 1, s + 1)); setFeedback(null); }} disabled={done}>{predict ? t(l("Reveal", "揭晓")) : t(l("Step", "单步"))} →</Button>
+            {!predict && <Button onClick={() => setPlaying((p) => !p)} disabled={done && !playing}>{playing ? t(l("Pause", "暂停")) : t(l("Auto run", "自动运行"))}</Button>}
+            {!predict && <Button onClick={() => setStep(steps.length - 1)}>{t(l("Run to end", "运行到结束"))}</Button>}
             <Button onClick={() => { setStep(0); setPlaying(false); }}>{t(l("Reset", "重置"))}</Button>
             <Button variant="ghost" onClick={() => { setNodes(INITIAL_NODES); setEdges(INITIAL_EDGES); setSource("A"); setTarget("E"); }}>{t(l("Restore example graph", "恢复示例图"))}</Button>
             <span className="ml-auto font-mono text-[11.5px] text-muted">
@@ -268,6 +326,23 @@ export function DijkstraLab() {
       </div>
 
       <div className="space-y-4">
+        {predict && (
+          <Panel title={l("Predict the next node", "预测下一个节点")} actions={<span className="font-mono text-[12px] text-muted">✓ {score.right} · ✗ {score.wrong}</span>}>
+            {done ? (
+              <p className="text-[13px] leading-relaxed text-fg">
+                {t(l(`Finished. You named ${score.right} settled node${score.right === 1 ? "" : "s"} correctly with ${score.wrong} wrong guess${score.wrong === 1 ? "" : "es"}.`, `完成。你正确预测了 ${score.right} 个被确定的节点，猜错 ${score.wrong} 次。`))}
+              </p>
+            ) : (
+              <p className="text-[13px] leading-relaxed text-muted">
+                {t(l("Click the node Dijkstra will settle next. Work out the tentative distances yourself: they are hidden (?) until a node is settled.", "点击 Dijkstra 下一个将要确定的节点。请自己算出暂定距离：在节点被确定之前，它们是隐藏的（?）。"))}
+              </p>
+            )}
+            {feedback && (
+              <p aria-live="polite" className={`mt-2 border-l-2 pl-2.5 text-[12.5px] leading-relaxed ${feedback.ok ? "border-teal/60 text-teal" : "border-amber/60 text-muted"}`}>{feedback.text}</p>
+            )}
+          </Panel>
+        )}
+        {!predict && (
         <Panel title={l("Step explanation", "步骤说明")}>
           <p className="text-[13px] leading-relaxed text-muted">
             {step === 0
@@ -283,6 +358,7 @@ export function DijkstraLab() {
             {t(l("Frontier", "边界"))}: <span className="font-mono text-amber">{cur.frontier.length ? cur.frontier.map((f) => `${f}(${fmtD(cur.dist[f])})`).join(", ") : "∅"}</span>
           </div>
         </Panel>
+        )}
         <Panel title={l("Distance & predecessor table", "距离与前驱表")} bodyClassName="p-0">
           <table className="w-full text-[12.5px]">
             <thead>
@@ -298,10 +374,10 @@ export function DijkstraLab() {
                 const st = stateOf(n.id);
                 const changed = cur.relaxations.some((r) => r.to === n.id && r.improved);
                 return (
-                  <tr key={n.id} className={`border-t border-line/60 ${changed ? "bg-amber/5" : ""}`}>
+                  <tr key={n.id} className={`border-t border-line/60 ${changed && !predict ? "bg-amber/5" : ""}`}>
                     <td className="px-4 py-1.5 font-mono font-semibold">{n.id}</td>
-                    <td className={`py-1.5 font-mono ${changed ? "text-amber" : "text-fg"}`}>{fmtD(cur.dist[n.id])}</td>
-                    <td className="py-1.5 font-mono text-muted">{cur.prev[n.id] ?? "—"}</td>
+                    <td className={`py-1.5 font-mono ${changed && !predict ? "text-amber" : "text-fg"}`}>{showDist(n.id) ? fmtD(cur.dist[n.id]) : "?"}</td>
+                    <td className="py-1.5 font-mono text-muted">{showDist(n.id) ? (cur.prev[n.id] ?? "—") : "?"}</td>
                     <td className={`py-1.5 pr-4 text-[11.5px] ${st === "visited" ? "text-teal" : st === "frontier" ? "text-amber" : st === "current" ? "text-cyan" : "text-faint"}`}>
                       {t(st === "visited" ? l("settled", "已确定") : st === "frontier" ? l("frontier", "边界") : st === "current" ? l("current", "当前") : l("unvisited", "未访问"))}
                     </td>

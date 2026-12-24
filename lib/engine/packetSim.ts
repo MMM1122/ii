@@ -104,6 +104,8 @@ export interface SimTotals {
   dropped: number;
   dropsByReason: Record<DropReason, number>;
   totalDelay: number;
+  /** Deliveries keyed by "destination:protocol/port" (port "-" for ICMP). */
+  deliveredBy: Record<string, number>;
 }
 
 const FORWARDERS: NodeType[] = ["router", "switch", "firewall"];
@@ -387,6 +389,8 @@ export class PacketSimulation {
       stats.delivered++;
       this.totals.delivered++;
       this.totals.totalDelay += this.time - p.createdAt;
+      const key = deliveryKey(nodeId, p.protocol, p.port);
+      this.totals.deliveredBy[key] = (this.totals.deliveredBy[key] ?? 0) + 1;
       this.addLog({ kind: "delivered", packetId: p.id, node: nodeId });
       return;
     }
@@ -523,11 +527,17 @@ function emptyNodeStats(): NodeStats {
   return { queue: [], inService: null, received: 0, sent: 0, dropped: 0, delivered: 0, generated: 0 };
 }
 
+/** Key used in SimTotals.deliveredBy. */
+export function deliveryKey(node: string, protocol: Protocol, port: number | null) {
+  return `${node}:${protocol}/${port ?? "-"}`;
+}
+
 function emptyTotals(): SimTotals {
   return {
     generated: 0,
     delivered: 0,
     dropped: 0,
+    deliveredBy: {},
     dropsByReason: { "queue-full": 0, "no-route": 0, "link-loss": 0, firewall: 0, "link-down": 0, ttl: 0 },
     totalDelay: 0,
   };
